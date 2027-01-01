@@ -1,0 +1,31 @@
+# The Flux instance of the workload cluster. It syncs THIS repository: everything under
+# gitops/fleet/clusters/workload is applied by Flux, and from there the platform tenants.
+#
+# Applied once by hand (kubectl apply -f) after the Flux Operator is installed; from then on
+# Flux keeps it current. The repositories are public, so there is no pull secret.
+apiVersion: fluxcd.controlplane.io/v1
+kind: FluxInstance
+metadata:
+  name: flux
+  namespace: flux-system
+spec:
+  distribution:
+    version: "2.x"
+    registry: "ghcr.io/fluxcd"
+  components:
+    - source-controller
+    - kustomize-controller
+    - helm-controller
+    - notification-controller
+  cluster:
+    type: kubernetes
+    # One platform team owns every tenant here, so the controllers keep their own rights
+    # (no per-tenant service account impersonation).
+    multitenant: false
+    networkPolicy: true
+    domain: "cluster.local"
+  sync:
+    kind: GitRepository
+    url: "https://github.com/AshwinSarimin/TEKNOLOGI-KONSTRUKT.git"
+    ref: "refs/heads/plan/rebuild-with-flux"
+    path: "gitops/fleet/clusters/workload"

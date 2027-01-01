@@ -1,0 +1,17 @@
+CLAUDE.local.md
+
+# Local `go build` outputs of the pipelines and shared containers. The images are
+# built from source by CI (see each Dockerfile); a binary never belongs in git.
+promises/shared/notify/notify
+promises/shared/ownership/ownership
+promises/*/workflows/resource/configure/configure
+promises/*/workflows/resource/configure/pipeline
+promises/*/workflows/resource/configure/*-pipeline
+
+# macOS and editors
+.DS_Store
+.vscode/
+
+# Local files that never belong in this public repository
+*.env
+*.pem

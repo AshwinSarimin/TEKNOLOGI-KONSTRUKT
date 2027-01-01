@@ -1,0 +1,58 @@
+# The platform tenants: for every tenant in the cluster's input provider (cluster-infra-rsp.yaml)
+# one Flux Kustomization per stage, in flux-system, over gitops/infra/<tenant>/overlays/<cluster>/<stage>.
+# Each stage waits for the previous one; the first stage waits for the tenant's dependsOn.
+# Every input key (name, stages, dependsOn, substitute) must be set for every tenant.
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSet
+metadata:
+  name: infra
+  namespace: flux-system
+  annotations:
+    fluxcd.controlplane.io/reconcileEvery: "5m"
+spec:
+  inputsFrom:
+    - kind: ResourceSetInputProvider
+      selector:
+        matchLabels:
+          type: cluster-infra
+  resourcesTemplate: |
+    <<- range $t := inputs.tenants >>
+    <<- $prev := "" >>
+    <<- range $s := $t.stages >>
+    ---
+    apiVersion: kustomize.toolkit.fluxcd.io/v1
+    kind: Kustomization
+    metadata:
+      name: << $t.name >>-<< $s >>
+      namespace: flux-system
+    spec:
+      interval: 30m
+      retryInterval: 2m
+      path: "./gitops/infra/<< $t.name >>/overlays/<< inputs.cluster >>/<< $s >>"
+      prune: true
+      wait: true
+      timeout: 15m
+      sourceRef:
+        kind: GitRepository
+        name: flux-system
+      <<- if $prev >>
+      dependsOn:
+        - name: << $t.name >>-<< $prev >>
+      <<- else if $t.dependsOn >>
+      dependsOn:
+      <<- range $d := $t.dependsOn >>
+        - name: << $d >>
+      <<- end >>
+      <<- end >>
+      <<- if $t.substitute >>
+      postBuild:
+        substituteFrom:
+          - kind: ConfigMap
+            name: flux-runtime-info
+          - kind: ConfigMap
+            name: platform-ids
+            optional: true
+      <<- end >>
+    <<- $prev = $s >>
+    <<- end >>
+    <<- end >>

@@ -1,0 +1,18 @@
+# The platform tenants of the workload cluster, in gitops/infra/<name>/overlays/workload/<stage>.
+# Per tenant:
+#   stages:     the folders applied in this order, each one after the previous is Ready
+#               (controllers: the Helm release with its CRDs; configs: objects that need them)
+#   dependsOn:  Kustomizations (<tenant>-<stage>) that must be Ready before the first stage
+#   substitute: true to replace ${NAME} from flux-runtime-info and platform-ids
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: cluster-infra
+  namespace: flux-system
+  labels:
+    type: cluster-infra
+spec:
+  type: Static
+  defaultValues:
+    cluster: workload
+    tenants: []

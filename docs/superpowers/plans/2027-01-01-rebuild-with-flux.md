@@ -35,7 +35,7 @@
 
 ## Block 0: Spec and plan
 
-- [ ] This spec and plan as the first commit; draft PR opened.
+- [x] This spec and plan as the first commit; draft PR opened.
 
 Done when: the draft PR exists and shows only `docs/superpowers/**`.
 If not done: fix the PR body; no code before Ashwin says "start".
@@ -44,15 +44,16 @@ Checked by Ashwin: the decisions in Review focus.
 ## Block 1: Skeleton, docs structure and Flux bootstrap
 
 **Files:**
-- `README.md` (deploy from scratch on a MacBook, operate), `docs/{tutorials,how-to,reference,explanation}/README.md`, `docs/README.md` (the Diataxis index, as in TEKNOLOGI-AGENTS).
-- `bootstrap/k3d-hub.yaml`, `bootstrap/k3d-workload.yaml` (from the old `bootstrap/`, same ports).
-- `gitops/fleet/clusters/{hub,workload}/flux-system/{flux-instance.yaml,runtime-info.yaml}`, `gitops/fleet/clusters/{hub,workload}/{tenants.yaml,cluster-infra-rsp.yaml}` (empty tenant list), `gitops/fleet/tenants/infra.yaml`.
-- `scripts/check-render.sh`: runs `kubectl kustomize` on every `kustomization.yaml` under `gitops/`, `promises/`.
+- `README.md` (deploy from scratch on a MacBook, operate), `docs/{README,INSTALLATION,OPERATIONS,ARCHITECTURE,DECISIONS}.md` (the Diataxis split as TEKNOLOGI-AGENTS uses it: one page per kind).
+- `scripts/k3d-up.sh`, `scripts/bootstrap.sh`, `scripts/platform-env.sh`, `scripts/status.sh` (from the old `scripts/`, same cluster names and ports; ArgoCD replaced by the Flux Operator; the Azure and Entra IDs from a local file).
+- `gitops/fleet/clusters/{hub,workload}/{kustomization.yaml,flux-system/flux-instance.yaml,tenants.yaml,cluster-infra-rsp.yaml}` (empty tenant list), `gitops/fleet/common/runtime-info.yaml`, `gitops/fleet/tenants/infra.yaml`.
+- `tests/fleet/` (Go): renders the tenant ResourceSet per cluster and checks paths and `dependsOn`.
+- `scripts/check-render.sh`: runs `kubectl kustomize` on every `kustomization.yaml` under `gitops/`, `promises/`, and the fleet test.
 - `.github/workflows/test-render.yaml`: runs `scripts/check-render.sh`.
 
-- [ ] **Step 1:** Copy the TEKNOLOGI-AGENTS fleet files, change the repo URL, the paths, `CLUSTER_NAME`, drop `pullSecret` and the image automation controllers, and set `ref` to `refs/heads/plan/rebuild-with-flux`.
-- [ ] **Step 2:** Write the README install steps: Colima, k3d clusters, `helm install flux-operator`, `kubectl apply -f gitops/fleet/clusters/<cluster>/flux-system/`.
-- [ ] **Step 3:** Set up the Diataxis docs skeleton; every later block adds its pages.
+- [x] **Step 1:** Copy the TEKNOLOGI-AGENTS fleet files, change the repo URL, the paths, `CLUSTER_NAME`, drop `pullSecret` and the image automation controllers, and set `ref` to `refs/heads/plan/rebuild-with-flux`.
+- [x] **Step 2:** Write the README install steps: Colima, k3d clusters, `helm install flux-operator`, `kubectl apply -f gitops/fleet/clusters/<cluster>/flux-system/`.
+- [x] **Step 3:** Set up the Diataxis docs skeleton; every later block adds its pages.
 
 Done when: `scripts/check-render.sh` exits 0.
 If not done: compare with the TEKNOLOGI-AGENTS files; stop and ask if the Flux Operator needs something that TEKNOLOGI-AGENTS does not have.
