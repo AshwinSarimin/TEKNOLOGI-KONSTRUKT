@@ -149,7 +149,7 @@ Checked by Ashwin: sign-in, the catalog, one Team Onboarding request.
 
 - [ ] **Step 1:** Ashwin runs the full check on the secondary MacBook from the README, from scratch.
 - [ ] **Step 2:** Last commit: FluxInstance and tenant refs to `refs/heads/main`; delete `docs/superpowers/`.
-- [ ] **Step 3:** PR out of draft; body says `Closes #1` and closes the rebuild issue.
+- [ ] **Step 3:** PR out of draft; body says `Closes #1` and `Closes #4`.
 
 Done when: `grep -rn "plan/rebuild-with-flux" gitops` is empty and `ls docs/superpowers` fails.
 If not done: fix forward on the branch.

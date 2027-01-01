@@ -51,7 +51,7 @@ All four Konstrukt repositories are public, so Flux reads them without a pull se
 - Each building block is one or more commits on that branch, in the plan's order, so the branch reads as a story while it is built.
 - While testing on the MacBook, each FluxInstance and tenant `GitRepository` syncs the branch, not `main`. The last commit before the merge points them at `main`.
 - Before the merge, the last commit removes `docs/superpowers/` (this spec and the plan).
-- Ashwin squash-merges the PR when the end-to-end check passes, so `main` gets the whole platform as one commit. The PR closes issue #1 and the rebuild issue (number added when the issue exists).
+- Ashwin squash-merges the PR when the end-to-end check passes, so `main` gets the whole platform as one commit. The PR closes issue #1 and the rebuild issue #4.
 
 ### What moves, and in what state
 
