@@ -5,9 +5,8 @@ import (
 	"strings"
 )
 
-// The status vocabulary shared by Slack and Headlamp (see
-// docs/superpowers/specs/2026-12-27-watchers-slack-threads-design.md).
-// The Headlamp plugin has the same words; a test compares them (plan PR 4).
+// The status vocabulary shared by Slack and Headlamp.
+// The Headlamp plugin has the same words; a test compares them.
 const (
 	statusReceived           = "received"
 	statusRunning            = "running"

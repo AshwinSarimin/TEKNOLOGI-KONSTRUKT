@@ -29,7 +29,6 @@ import (
 // per request what is happening: received, running, waiting for approval,
 // stuck, failed, pushed to Git. The workload-watcher adds "live" later, from
 // the other cluster, using the ts annotation that travels through Git.
-// See docs/superpowers/specs/2026-12-27-watchers-slack-threads-design.md.
 
 const (
 	hubNamespace = "kratix-workloads"

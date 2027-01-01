@@ -29,7 +29,7 @@ const (
 	createdByKey      = "teknologi.io/created-by"
 	// threadSizeAnnotation tells the Slack notifiers how many requests (and so
 	// XRs) belong to this onboarding's thread: the check mark comes when all of
-	// them are live. See docs/superpowers/specs/2026-12-27-watchers-slack-threads-design.md.
+	// them are live.
 	threadSizeAnnotation = "notify.platform.teknologi.io/thread-size"
 	kratixAPIVersion     = "marketplace.kratix.io/v1alpha1"
 )

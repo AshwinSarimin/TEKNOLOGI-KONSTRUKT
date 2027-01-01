@@ -12,7 +12,7 @@ import (
 // The facts of a request that make a Slack message useful on its own. They come
 // only from the request object itself (spec, status, metadata): no Azure call, no
 // log reading, no other API. A field that is empty is left out, never printed as
-// a blank. See docs/superpowers/specs/2026-12-27-slack-request-metadata-design.md.
+// a blank.
 
 const maxMembersShown = 5
 
