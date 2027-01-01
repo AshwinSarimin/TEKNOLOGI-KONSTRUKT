@@ -290,7 +290,7 @@ func runCmdOutput(name string, args ...string) (string, error) {
 // --- Kubernetes output ---
 
 // writeOutputConfigMap writes a ConfigMap with storage account details to /kratix/output.
-// Kratix pushes this to the ORCHESTRATION repo; ArgoCD deploys it to the workload cluster.
+// Kratix pushes this to the state repository; Flux applies it on the workload cluster.
 // Teams can then do: kubectl get configmap storage-account-{team}-{env}-info -n default
 func writeOutputConfigMap(req Request, saName, primaryBlobEndpoint string) error {
 	if err := os.MkdirAll("/kratix/output", 0755); err != nil {

@@ -27,6 +27,9 @@ Full steps with checks: [docs/INSTALLATION.md](./docs/INSTALLATION.md). In short
 6. `scripts/k3d-up.sh`
 7. `az login`, then `scripts/bootstrap.sh`
 8. `scripts/status.sh` until everything is Ready.
+9. Optional, for the Konstruct agent: `scripts/konstruct-reader-kubeconfig.sh` (a read-only kubeconfig).
+
+First request: [docs/GETTING-STARTED.md](./docs/GETTING-STARTED.md).
 
 ## Operate
 
@@ -43,7 +46,7 @@ Full steps with checks: [docs/INSTALLATION.md](./docs/INSTALLATION.md). In short
 | `promises/` | the Kratix Promises and their pipelines |
 | `platform-model/` | who may request what; people, groups and teams |
 | `services/` | the REST API |
-| `headlamp/plugins/` | the Kratix console plugin |
+| `headlamp/plugins/` | the Kratix console plugin (the Flux plugin comes from Artifact Hub) |
 | `backstage/` | the Backstage app and templates |
 | `scripts/` | cluster create, bootstrap, status, render checks, model render |
 | `tests/` | offline tests |

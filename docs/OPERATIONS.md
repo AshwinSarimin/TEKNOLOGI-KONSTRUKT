@@ -80,7 +80,7 @@ REST_API_TOKEN="$(az keyvault secret show --vault-name teknologi-eur1-kv \
   --name platform-rest-api-keys --query value -o tsv | jq -r '.["platform-automation"]')"
 curl -k --fail-with-body https://rest-api.konstruct.teknologik8s.nl/apply \
   -H "Authorization: Bearer $REST_API_TOKEN" -H 'Content-Type: application/json' \
-  --data '{"kind":"NamespaceRequest","name":"example-dev-ns","spec":{"appName":"example","environment":"dev","networkVisibility":"public"}}'
+  --data '{"kind":"NamespaceRequest","name":"example-dev-ns","spec":{"namespaceName":"example-dev","environment":"dev","networkVisibility":"public"}}'
 unset REST_API_TOKEN
 ```
 

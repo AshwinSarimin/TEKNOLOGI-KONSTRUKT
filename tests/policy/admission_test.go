@@ -2,7 +2,7 @@
 //
 // envtest starts a real kube-apiserver (and etcd), so the real CEL engine
 // evaluates the policy with the business-unit-groups ConfigMap as params.
-// The manifests are read from disk, exactly as Argo CD applies them.
+// The manifests are read from disk, exactly as Flux applies them.
 //
 // Run: KUBEBUILDER_ASSETS=$(go run sigs.k8s.io/controller-runtime/tools/setup-envtest@v0.25.3 use 1.33.x --bin-dir ~/.cache/envtest -p path) go test ./...
 package policy

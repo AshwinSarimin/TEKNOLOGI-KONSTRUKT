@@ -56,12 +56,9 @@ func main() {
 
 // --- Watch (persistent controller, runs as a Deployment on the workload cluster) ---
 //
-// Replaces the old per-resource PostSync-hook Job: that Job was written fresh to
-// /kratix/output on every pipeline run, but PostSync hooks aren't part of ArgoCD's
-// sync-status/drift comparison, so a pipeline rerun with byte-identical output
-// produced no new git commit and the hook silently never re-ran. This watches XR
-// Ready conditions directly via the Kubernetes API instead, independent of git and
-// ArgoCD's sync lifecycle entirely.
+// Watches XR Ready conditions directly through the Kubernetes API, independent of
+// Git and of the GitOps tool: a pipeline rerun with byte-identical output makes no
+// new commit, so nothing on the Git side would fire again.
 
 // notifiedAnnotation marks an XR as already notified, so a restart's initial list
 // (which replays every currently-Ready object through the same handler) doesn't
