@@ -54,3 +54,36 @@ It writes `~/.kube/konstruct-reader.yaml` (mode 600) with the same context names
 ## Slack threads
 
 The `hub-watcher` (hub) posts one thread per Promise request in `platform-requests`; the `workload-watcher` (workload) replies `live` in the same thread and sets the check mark. The thread id travels hub to workload as the annotation `notify.platform.teknologi.io/slack-ts` on the XR. The channel ids are in `gitops/infra/hub-watcher/base/configs/config.yaml` and `gitops/infra/workload-watcher/base/configs/config.yaml`; the bot token is the Key Vault secret `platform-slack-bot-token`.
+
+## REST API callers
+
+The REST API (`https://rest-api.konstruct.teknologik8s.nl`) gives each caller its own bearer token. The Key Vault secret `platform-rest-api-keys` is a JSON object of caller ID to token. Caller IDs are lowercase letters, digits or hyphens (at most 63); tokens are distinct, 32 to 256 non-space ASCII characters (`openssl rand -hex 32`). Writing the secret replaces the whole map.
+
+Add or rotate a caller, then load it:
+
+```bash
+KV_NAME="teknologi-eur1-kv"
+REST_API_KEYS_FILE="$(mktemp)"
+az keyvault secret show --vault-name "$KV_NAME" --name platform-rest-api-keys --query value -o tsv \
+  | jq --arg token "$(openssl rand -hex 32)" '. + {"team-a-ci": $token}' > "$REST_API_KEYS_FILE"
+az keyvault secret set --vault-name "$KV_NAME" --name platform-rest-api-keys --file "$REST_API_KEYS_FILE" --output none
+rm "$REST_API_KEYS_FILE"
+
+kubectl --context k3d-k3d-teknologi-hub-cluster -n rest-api annotate externalsecret rest-api-key force-sync="$(date +%s)" --overwrite
+kubectl --context k3d-k3d-teknologi-hub-cluster -n rest-api rollout restart deployment/rest-api
+```
+
+Submit a request:
+
+```bash
+REST_API_TOKEN="$(az keyvault secret show --vault-name teknologi-eur1-kv \
+  --name platform-rest-api-keys --query value -o tsv | jq -r '.["platform-automation"]')"
+curl -k --fail-with-body https://rest-api.konstruct.teknologik8s.nl/apply \
+  -H "Authorization: Bearer $REST_API_TOKEN" -H 'Content-Type: application/json' \
+  --data '{"kind":"NamespaceRequest","name":"example-dev-ns","spec":{"appName":"example","environment":"dev","networkVisibility":"public"}}'
+unset REST_API_TOKEN
+```
+
+`201` for a new request, `200` for the same owner's retry, `403` for another owner's request, `409` for a concurrent change (retry). The API accepts every request kind; it does not check a business unit.
+
+The image is `rest-api:latest`; after CI built a new one, restart the Deployment as above.

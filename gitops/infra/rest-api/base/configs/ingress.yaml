@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: rest-api-ingress
+  namespace: rest-api
+spec:
+  ingressClassName: traefik
+  tls:
+  - hosts:
+    - rest-api.konstruct.teknologik8s.nl
+    secretName: rest-api-tls
+  rules:
+  - host: rest-api.konstruct.teknologik8s.nl
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: rest-api
+            port:
+              number: 8080

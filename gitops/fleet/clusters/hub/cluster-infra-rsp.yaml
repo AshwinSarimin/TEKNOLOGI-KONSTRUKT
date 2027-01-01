@@ -36,3 +36,7 @@ spec:
         stages: [configs]
         dependsOn: []
         substitute: false
+      - name: rest-api
+        stages: [configs]
+        dependsOn: [kratix-configs, cert-manager-configs]
+        substitute: false
