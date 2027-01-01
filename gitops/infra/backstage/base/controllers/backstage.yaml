@@ -1,0 +1,26 @@
+# Backstage on the hub: the catalog, the Software Templates and Entra/GitHub sign-in.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: backstage
+spec:
+  interval: 12h
+  url: https://backstage.github.io/charts
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: backstage
+spec:
+  releaseName: backstage
+  chart:
+    spec:
+      chart: backstage
+      version: ${BACKSTAGE_CHART_VERSION}
+      sourceRef:
+        kind: HelmRepository
+        name: backstage
+  valuesFrom:
+    - kind: ConfigMap
+      name: backstage-values
+      valuesKey: values.yaml

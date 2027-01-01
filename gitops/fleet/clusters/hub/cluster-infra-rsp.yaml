@@ -44,3 +44,7 @@ spec:
         stages: [controllers, configs]
         dependsOn: [kratix-configs, cert-manager-configs]
         substitute: true
+      - name: backstage
+        stages: [controllers, configs]
+        dependsOn: [kratix-configs, cert-manager-configs]
+        substitute: true

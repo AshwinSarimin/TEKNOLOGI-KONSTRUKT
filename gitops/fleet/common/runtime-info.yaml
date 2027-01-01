@@ -21,4 +21,6 @@ data:
   CROSSPLANE_CHART_VERSION: 2.3.4
   KRATIX_CHART_VERSION: v0.0.1
   HEADLAMP_CHART_VERSION: 0.46.0
+  # The branch Backstage reads its catalog and templates from (no slash allowed).
+  CATALOG_REF: main
   BACKSTAGE_CHART_VERSION: 2.8.2

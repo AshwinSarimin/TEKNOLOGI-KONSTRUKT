@@ -96,3 +96,13 @@ The image is `rest-api:latest`; after CI built a new one, restart the Deployment
 ```bash
 kubectl --context k3d-k3d-teknologi-hub-cluster -n headlamp logs deploy/headlamp -c headlamp-plugin
 ```
+
+## Backstage
+
+- A new image: CI pushes `backstage:latest` on every change to `backstage/app`. Restart to pick it up:
+
+```bash
+kubectl --context k3d-k3d-teknologi-hub-cluster -n backstage rollout restart deployment/backstage
+```
+
+- The catalog and templates come from the branch in `CATALOG_REF` (`gitops/fleet/common/runtime-info.yaml`). A new team appears after its onboarding pull request is merged into that branch and the catalog refreshes (a few minutes).

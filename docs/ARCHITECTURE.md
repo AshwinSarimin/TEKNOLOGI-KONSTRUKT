@@ -45,3 +45,9 @@ Two plugins:
 
 - **kratix-console** (`headlamp/plugins/kratix-console`): Promise requests, their pipelines and Slack threads. An init container copies it from its image in the ACR.
 - **Flux** (`headlamp_flux` from Artifact Hub, pinned in `gitops/infra/headlamp/base/controllers/helm-values.yaml`): Flux sources, Kustomizations and HelmReleases. The chart's plugin manager sidecar downloads it at start. It shows the hub's Flux only; the workload cluster's Flux is seen with `flux` on its context.
+
+## Backstage
+
+Backstage runs on the hub at `https://backstage.konstruct.teknologik8s.nl`: the catalog (business units, people, teams, platform components), the Software Templates that create Promise requests on the hub, and sign-in with Entra ID or GitHub (each resolved to a catalog User; no guest). Who may use which template comes from `platform-model/model.yaml` (`accessLevels.generated.ts`, rendered by `scripts/render-model.rb`).
+
+Backstage reads the catalog and the templates from GitHub at the branch `CATALOG_REF` (`gitops/fleet/common/runtime-info.yaml`, default `main`). It cannot read a branch whose name has a slash. Its data (SQLite) is on the PersistentVolumeClaim `backstage-data`.

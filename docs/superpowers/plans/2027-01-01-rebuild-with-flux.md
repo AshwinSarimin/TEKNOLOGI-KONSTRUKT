@@ -142,7 +142,7 @@ Checked by Ashwin: Entra sign-in; the Kratix pages; the Flux pages show the hub'
 
 **Files:** `backstage/**`, `gitops/infra/backstage/**`, `.github/workflows/build-backstage.yaml`, `tests/backstage_*_test.rb`, docs.
 
-- [ ] **Step 1:** Remove ArgoCD links and plugins, if any.
+- [x] **Step 1:** Remove ArgoCD links and plugins, if any (there were none). The catalog branch is the setting `CATALOG_REF` (Backstage cannot read a branch with a slash).
 
 Done when: `CI=true yarn test` and `yarn tsc` pass in `backstage/`, and the Backstage Ruby tests show 0 failures.
 If not done: stop and ask; Backstage is the last block and can be reverted without touching the rest.
