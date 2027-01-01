@@ -24,3 +24,7 @@ spec:
         stages: [controllers, configs]
         dependsOn: [external-secrets-configs]
         substitute: true
+      - name: kratix
+        stages: [controllers, configs]
+        dependsOn: [cert-manager-configs]
+        substitute: true

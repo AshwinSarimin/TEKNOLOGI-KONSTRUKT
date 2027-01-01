@@ -1,0 +1,18 @@
+apiVersion: marketplace.kratix.io/v1alpha1
+kind: TeamOnboardingRequest
+metadata:
+  name: app-b-dev-onboarding
+  namespace: kratix-workloads
+spec:
+  appName: app-b
+  displayName: "App B Team"
+  businessUnit: product
+  description: "Example team for testing the onboarding Promise"
+  environment: dev
+  location: westeurope
+  resources:
+    namespace: true            # mandatory
+    resourceGroup: true        # new group teknologi-eur1-dev-app-b-rg ...
+    # existingResourceGroup: teknologi-eur1-dev-platform-rg   # ... or an existing one, not both
+    keyvault: false            # keyvault and storageAccount need one of the two groups
+    storageAccount: false

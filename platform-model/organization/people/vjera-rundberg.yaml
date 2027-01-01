@@ -1,0 +1,14 @@
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: vjera-rundberg
+  namespace: default
+  annotations:
+    # Entra ID (Microsoft) email — matched by emailMatchingUserEntityAnnotation.
+    microsoft.com/email: vjera.rundberg@teknologi.nl
+spec:
+  profile:
+    displayName: Vjera Rundberg
+    email: vjera.rundberg@teknologi.nl
+  memberOf:
+    - product

@@ -1,0 +1,19 @@
+apiVersion: backstage.io/v1alpha1
+kind: User
+metadata:
+  name: ashwin-sarimin
+  namespace: default
+  annotations:
+    # GitHub account node ID (not username) — matched by the
+    # userIdMatchingUserEntityAnnotation sign-in resolver.
+    github.com/user-id: MDQ6VXNlcjMwMjI1NTA3
+    # Entra ID (Microsoft) email — matched by emailMatchingUserEntityAnnotation.
+    microsoft.com/email: ashwin.sarimin@teknologi.nl
+    # Guest auth is removed (RBAC hardening). Only real accounts are listed
+    # here: a User without a matching annotation cannot sign in.
+spec:
+  profile:
+    displayName: Ashwin Sarimin
+    email: ashwin.sarimin@teknologi.nl
+  memberOf:
+    - platform

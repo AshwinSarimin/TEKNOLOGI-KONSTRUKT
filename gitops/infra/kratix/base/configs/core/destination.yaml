@@ -1,0 +1,18 @@
+apiVersion: platform.kratix.io/v1alpha1
+kind: Destination
+metadata:
+  name: k3d-teknologi-workload-cluster
+  namespace: kratix-platform-system
+  labels:
+    environment: dev
+    cluster-type: k3d
+    kratix.destination: "true"
+spec:
+  stateStoreRef:
+    kind: GitStateStore
+    name: default
+  # Kratix writes to workload/dependencies and workload/resources in the state repository;
+  # the workload cluster's Flux applies them (gitops/fleet/clusters/workload/kratix-state.yaml).
+  path: workload
+  filepath:
+    mode: nestedByMetadata

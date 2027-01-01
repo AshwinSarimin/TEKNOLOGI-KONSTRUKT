@@ -19,3 +19,20 @@ Kratix on the hub writes the manifests for the workload cluster to TEKNOLOGI-KON
 ## Secrets
 
 Every secret lives in the Azure Key Vault. External Secrets turns it into Kubernetes Secrets through the ClusterSecretStore on each cluster. The only credential made by hand is the store's own, `external-secrets/azure-kv-credentials`, created by `scripts/bootstrap.sh`.
+
+## Promises
+
+| Promise | Request kind | What it makes (on the workload cluster, through Crossplane) |
+|---|---|---|
+| `namespace` | `NamespaceRequest` | a namespace, and for `networkVisibility: private` a NetworkPolicy that allows only traffic from inside it |
+| `resource-group` | `ResourceGroupRequest` | an Azure resource group `teknologi-eur1-{environment}-{name}-rg` |
+| `keyvault` | `KeyVaultRequest` | an Azure Key Vault, optionally its resource group |
+| `storage-account` | `StorageAccountRequest` | an Azure Storage Account, optionally its resource group |
+| `storage-account-terraform` | `StorageAccountTerraformRequest` | the same with Terraform (legacy) |
+| `team-onboarding` | `TeamOnboardingRequest` | an approval pull request in this repository (`platform-model/organization/teams/`); once merged, the child requests above |
+
+Each Promise pipeline: `configure` (writes the XR to the output), the ownership gate (reserves the XR name and its Kubernetes or Azure target for the request's UID, so two requests never claim the same target), and `notify` (copies the Slack thread id onto the XR). A Promise's definitions (XRD, Composition) go to the workload cluster as Promise dependencies. Who may request which Promise comes from `platform-model/model.yaml`; `scripts/render-model.rb` renders the RBAC from it.
+
+The namespace pipeline wraps its NetworkPolicy in a provider-kubernetes `Object`: the namespace is made by Crossplane, so a plain NetworkPolicy in the same Flux batch would be refused until the namespace exists, and it would block the whole batch.
+
+The pipeline images are in the ACR, tagged with the commit that built them; CI writes the new tag into `promises/*/promise.yaml` on the branch it built.

@@ -5,6 +5,7 @@ resources:
   - ../../common
   - tenants.yaml
   - cluster-infra-rsp.yaml
+  - kratix-state.yaml
 patches:
   - target:
       kind: ConfigMap

@@ -84,8 +84,8 @@ Checked by Ashwin: providers Healthy, XRDs Established on the workload cluster.
 
 **Files:** `gitops/infra/kratix/**` (from `tenants/platform/kratix`: GitStateStore, Destination, platform-config, platform-people, policies, RBAC, network policies), `gitops/fleet/clusters/workload/kratix-state.yaml` (`GitRepository` over TEKNOLOGI-KONSTRUKT-STATE; Kustomizations `kratix-dependencies` and `kratix-resources` with `dependsOn`), `platform-model/**`, `scripts/render-model.rb`, `tests/{platform_model_test.rb,ownership_wiring_test.rb,request_thread_rbac_test.rb,konstruct_reader_test.rb}`, `tests/policy/**`, docs.
 
-- [ ] **Step 1:** GitStateStore and Destination point at TEKNOLOGI-KONSTRUKT-STATE; Destination path `workload`.
-- [ ] **Step 2:** Remove `ARGOCD_URL` from `platform-config`; add the Headlamp URL for links.
+- [x] **Step 1:** GitStateStore and Destination point at TEKNOLOGI-KONSTRUKT-STATE; Destination path `workload`.
+- [x] **Step 2:** Remove `argocdUrl` from `platform-config` (no code read it, so no Headlamp URL is needed).
 
 Done when: `scripts/check-render.sh` exits 0, `ruby scripts/render-model.rb --check` exits 0 and `for f in tests/*.rb; do ruby $f; done` shows 0 failures.
 If not done: revert the commit; stop and ask if the GitHub App has no access to the new state repo.
@@ -95,14 +95,16 @@ Checked by Ashwin: Kratix Ready on the hub; the Destination is Ready; `kratix-de
 
 **Files:** `promises/{namespace,resource-group,shared}/**`, the `promises` tenant, `.github/workflows/build-kratix-promises.yml`, `.github/scripts/commit-image-tag.sh`, `tests/set_image_tag_test.py`, docs.
 
-- [ ] **Step 1:** Remove the `argocd.argoproj.io/sync-wave` annotations from the pipelines; the XRD lands in `dependencies` and the XR in `resources`. Update the Go tests that asserted the annotation.
-- [ ] **Step 2:** The build workflow runs on pushes to the branch and commits the tag to the branch.
+- [x] **Step 1:** Remove the `argocd.argoproj.io/sync-wave` annotations from the pipelines; the XRD lands in `dependencies` and the XR in `resources`. Update the Go tests that asserted the annotation.
+- [x] **Step 2:** The build workflow runs on pushes to the branch and commits the tag to the branch.
 
 Done when: `go test ./...` passes in each changed Go module, `python3 tests/set_image_tag_test.py` passes, `scripts/check-render.sh` exits 0.
 If not done: stop and ask if the build cannot log in to the ACR (federated credential missing).
 Checked by Ashwin: a test `namespace` request gives an Active namespace on the workload cluster and the Slack thread.
 
 ## Block 6: Remaining Promises
+
+> Built together with blocks 4 and 5 in one commit: the Kratix tests read every Promise. `storage-account-terraform` was carried over after all (see `docs/DECISIONS.md`).
 
 **Files:** `promises/{keyvault,storage-account,team-onboarding}/**`, docs.
 
