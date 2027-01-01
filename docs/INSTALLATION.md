@@ -87,6 +87,7 @@ AZURE_TENANT_ID=
 AZURE_SUBSCRIPTION_ID=
 CLOUD_CLIENT_ID=
 ENTRA_CLIENT_ID=
+ACME_EMAIL=
 ENV
 ```
 
@@ -98,8 +99,9 @@ Fill in:
 | `AZURE_SUBSCRIPTION_ID` | `az account show --query id -o tsv` (the subscription with the Key Vault and the platform resource groups) |
 | `CLOUD_CLIENT_ID` | `az ad app list --display-name teknologi-konstruct-cloud --query "[0].appId" -o tsv` |
 | `ENTRA_CLIENT_ID` | `az ad app list --display-name teknologi-konstruct-authentication --query "[0].appId" -o tsv` |
+| `ACME_EMAIL` | the e-mail address Let's Encrypt sends expiry notices to |
 
-Check: `grep -c '=.' ~/.config/konstrukt/platform.env` prints `4`.
+Check: `grep -c '=.' ~/.config/konstrukt/platform.env` prints `5`.
 
 ### B3. Host names
 

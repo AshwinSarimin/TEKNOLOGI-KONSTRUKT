@@ -63,8 +63,8 @@ Checked by Ashwin: on the secondary MacBook, both clusters are created from the 
 
 **Files:** `gitops/infra/external-secrets/**`, `gitops/infra/cert-manager/**` (from `tenants/platform/{external-secrets,cert-manager}`: Helm values, ClusterSecretStore, Issuers), tenant lists of both clusters, `tests/cluster_secret_store_test.rb`, docs pages.
 
-- [ ] **Step 1:** Convert the ApplicationSet Helm entries to `HelmRepository` + `HelmRelease` in `controllers`, CRs in `configs`.
-- [ ] **Step 2:** Document the one manual secret (the Key Vault access for ESO) as a how-to, without values.
+- [x] **Step 1:** Convert the ApplicationSet Helm entries to `HelmRepository` + `HelmRelease` in `controllers`, CRs in `configs`.
+- [x] **Step 2:** Document the one manual secret (the Key Vault access for ESO) as a how-to, without values.
 
 Done when: `scripts/check-render.sh` exits 0 and `ruby tests/cluster_secret_store_test.rb` shows 0 failures.
 If not done: revert the block's commit; stop and ask if the secret bootstrap needs a new secret.

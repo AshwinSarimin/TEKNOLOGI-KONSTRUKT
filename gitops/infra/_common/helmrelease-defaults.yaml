@@ -1,0 +1,48 @@
+# Common HelmRelease settings, patched onto every HelmRelease of a tenant's controllers stage.
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: placeholder  # This name doesn't matter for patches
+  namespace: placeholder  # This namespace doesn't matter for patches
+spec:
+  # Common reconciliation interval
+  interval: 5m # How often Flux checks for changes
+  
+  # Install configuration
+  install:
+    timeout: 10m # Maximum time for initial installation
+    replace: true # Replace existing resources on conflict
+    crds: CreateReplace # Manage CRDs during install
+    createNamespace: false # Create namespace if missing
+    remediation: # Retry failed installs indefinitely
+      retries: -1
+  
+  # Upgrade configuration
+  upgrade:
+    remediation:
+      remediateLastFailure: true # Fix failed upgrades
+      retries: 3 # Retry failed upgrades
+      strategy: rollback # What to do on failure
+    cleanupOnFail: true # Clean up failed upgrades
+    crds: CreateReplace # Manage CRDs during upgrade
+  
+  # Helm tests off: several charts here ship tests that need network access from the Mac
+  test:
+    enable: false
+  
+  # Rollback configuration
+  rollback:
+    recreate: true # Recreate resources on rollback
+    force: true # Force rollback
+    cleanupOnFail: true # Clean up failed rollbacks
+  
+  # Uninstall configuration
+  uninstall:
+    keepHistory: false # Keep history after uninstall
+  
+  # Drift detection
+  driftDetection:
+    mode: enabled # Detect configuration drift
+  
+  # History management
+  maxHistory: 3 # Keep only 3 versions

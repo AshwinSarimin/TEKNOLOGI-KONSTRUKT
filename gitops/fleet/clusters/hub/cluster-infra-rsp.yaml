@@ -15,4 +15,12 @@ spec:
   type: Static
   defaultValues:
     cluster: hub
-    tenants: []
+    tenants:
+      - name: external-secrets
+        stages: [controllers, configs]
+        dependsOn: []
+        substitute: true
+      - name: cert-manager
+        stages: [controllers, configs]
+        dependsOn: [external-secrets-configs]
+        substitute: true

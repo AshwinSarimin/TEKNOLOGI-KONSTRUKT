@@ -3,7 +3,7 @@
 # repository from a local file, and checks that every one is set.
 #   File: $KONSTRUKT_ENV, default ~/.config/konstrukt/platform.env (KEY=value lines, no secrets)
 KONSTRUKT_ENV="${KONSTRUKT_ENV:-$HOME/.config/konstrukt/platform.env}"
-PLATFORM_ID_KEYS=(AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID CLOUD_CLIENT_ID ENTRA_CLIENT_ID)
+PLATFORM_ID_KEYS=(AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID CLOUD_CLIENT_ID ENTRA_CLIENT_ID ACME_EMAIL)
 
 [ -f "$KONSTRUKT_ENV" ] || { echo "Missing $KONSTRUKT_ENV with: ${PLATFORM_ID_KEYS[*]}"; exit 1; }
 set -a

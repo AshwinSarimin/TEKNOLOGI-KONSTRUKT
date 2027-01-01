@@ -21,7 +21,7 @@ Full steps with checks: [docs/INSTALLATION.md](./docs/INSTALLATION.md). In short
 
 1. Once for the platform: the GitHub App on both repositories, the CI federated credential, the Key Vault secrets (INSTALLATION Part A).
 2. `brew install colima docker k3d kubectl helm fluxcd/tap/flux azure-cli gh jq`
-3. The local ID file `~/.config/konstrukt/platform.env` (four IDs, no secrets).
+3. The local ID file `~/.config/konstrukt/platform.env` (IDs and the Let's Encrypt e-mail, no secrets).
 4. The host names in `/etc/hosts`.
 5. `colima start --cpu 6 --memory 8 --disk 60 --kubernetes=false`
 6. `scripts/k3d-up.sh`
