@@ -40,3 +40,7 @@ spec:
         stages: [configs]
         dependsOn: [kratix-configs, cert-manager-configs]
         substitute: false
+      - name: headlamp
+        stages: [controllers, configs]
+        dependsOn: [kratix-configs, cert-manager-configs]
+        substitute: true

@@ -136,7 +136,7 @@ Checked by Ashwin: one request through the API with a caller token.
 
 Done when: the plugin's `npm ci --ignore-scripts` and its tests pass, and `scripts/check-render.sh` exits 0.
 If not done: stop and ask if the Flux plugin needs a Headlamp version other than the pinned one.
-Checked by Ashwin: Entra sign-in; the Kratix pages; the Flux pages show the Kustomizations of both clusters.
+Checked by Ashwin: Entra sign-in; the Kratix pages; the Flux pages show the hub's Kustomizations (Headlamp runs on the hub and sees only the hub).
 
 ## Block 10: Backstage
 

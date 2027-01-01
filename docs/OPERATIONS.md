@@ -87,3 +87,12 @@ unset REST_API_TOKEN
 `201` for a new request, `200` for the same owner's retry, `403` for another owner's request, `409` for a concurrent change (retry). The API accepts every request kind; it does not check a business unit.
 
 The image is `rest-api:latest`; after CI built a new one, restart the Deployment as above.
+
+## Headlamp plugins
+
+- A new kratix-console image: CI builds it on every change to `headlamp/plugins/kratix-console` and commits its tag to `helm-values.yaml`; Flux upgrades the release.
+- The Flux plugin: raise `version` under `pluginsManager` in `gitops/infra/headlamp/base/controllers/helm-values.yaml`. If the Flux pages are missing, read the sidecar log:
+
+```bash
+kubectl --context k3d-k3d-teknologi-hub-cluster -n headlamp logs deploy/headlamp -c headlamp-plugin
+```

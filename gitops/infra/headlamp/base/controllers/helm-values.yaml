@@ -1,0 +1,110 @@
+# Values of the Headlamp HelmRelease (headlamp.yaml), loaded as the ConfigMap
+# headlamp-values. CI writes the kratix-console image tag here.
+# Sign-in with Entra ID; every API call uses the signed-in user's token.
+
+# The chart binds its ServiceAccount to cluster-admin by default. Off: Headlamp
+# itself has no rights in the cluster.
+clusterRoleBinding:
+  create: false
+
+config:
+  inCluster: true
+  oidc:
+    secret:
+      create: false
+    # The env vars come from the ESO-managed Secret "oidc"
+    # (oidc.yaml).
+    externalSecret:
+      enabled: true
+      name: oidc
+      hasScopes: true
+    # Non-empty so the chart passes -oidc-callback-url; the value itself comes
+    # from OIDC_CALLBACK_URL in the Secret.
+    callbackURL: "https://headlamp.konstruct.teknologik8s.nl/oidc-callback"
+  # The Kratix console plugin (initContainer below) and the Flux plugin
+  # (pluginsManager below) both land in the chart's plugins-dir volume.
+  pluginsDir: /headlamp/plugins
+
+# Pull secret for the plugin image (acr-credentials.yaml).
+imagePullSecrets:
+- name: acr-credentials
+
+# The Kratix console plugin (headlamp/plugins/kratix-console). CI builds the
+# image and commits its tag (the commit SHA) here; never :latest.
+initContainers:
+- name: kratix-console-plugin
+  image: teknologieur1acr.azurecr.io/headlamp-plugin-kratix-console:8fdd293e503c60971423635412908b258f6670f1
+  imagePullPolicy: IfNotPresent
+  command: [sh, -c, "cp -R /plugins/kratix-console /headlamp/plugins/"]
+  volumeMounts:
+  - name: plugins-dir
+    mountPath: /headlamp/plugins
+  securityContext:
+    runAsNonRoot: true
+    privileged: false
+    runAsUser: 100
+    runAsGroup: 101
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: [ALL]
+    seccompProfile:
+      type: RuntimeDefault
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      memory: 32Mi
+
+# The Flux plugin from Artifact Hub, installed by the chart's plugin manager
+# sidecar into the plugins-dir volume (the chart makes that volume and mounts it
+# in Headlamp). Pinned; raise the version on purpose.
+pluginsManager:
+  enabled: true
+  baseImage: node:22-alpine
+  configContent: |
+    plugins:
+      - name: flux
+        source: https://artifacthub.io/packages/headlamp/headlamp-plugins/headlamp_flux
+        version: 0.8.0
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 100
+    runAsGroup: 101
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: [ALL]
+    seccompProfile:
+      type: RuntimeDefault
+  resources:
+    requests:
+      cpu: 20m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+# Pod Security Standards (restricted), enforced on the namespace.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 100
+  runAsGroup: 101
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  runAsNonRoot: true
+  privileged: false
+  runAsUser: 100
+  runAsGroup: 101
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 128Mi

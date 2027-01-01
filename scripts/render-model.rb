@@ -323,9 +323,9 @@ def render_headlamp_rbac(model)
     # The admin business unit administers the platform, so it gets full rights on
     # the hub in Headlamp and kubectl (Ashwin's decision, 2026-12-03). Accepted
     # risk for this local PoC: the API server accepts every token issued for the
-    # shared Entra app, so a token held by Argo CD or Backstage for a member of
+    # shared Entra app, so a token held by Backstage for a member of
     # this group is also cluster-admin here. Production fix: a separate Entra app
-    # for the API server (Architecture.md, Known Production Gaps).
+    # for the API server (a known production gap).
     apiVersion: rbac.authorization.k8s.io/v1
     kind: ClusterRoleBinding
     metadata:

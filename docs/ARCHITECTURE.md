@@ -36,3 +36,12 @@ Each Promise pipeline: `configure` (writes the XR to the output), the ownership 
 The namespace pipeline wraps its NetworkPolicy in a provider-kubernetes `Object`: the namespace is made by Crossplane, so a plain NetworkPolicy in the same Flux batch would be refused until the namespace exists, and it would block the whole batch.
 
 The pipeline images are in the ACR, tagged with the commit that built them; CI writes the new tag into `promises/*/promise.yaml` on the branch it built.
+
+## Headlamp
+
+Headlamp runs on the hub at `https://headlamp.konstruct.teknologik8s.nl`. Users sign in with Entra ID; Headlamp calls the hub API server with the user's own token (its ServiceAccount has no rights), and the API server maps the token's groups to `oidc:<group object ID>`. Read rights come from `gitops/infra/headlamp/base/configs/rbac.yaml`, rendered from `platform-model/model.yaml`.
+
+Two plugins:
+
+- **kratix-console** (`headlamp/plugins/kratix-console`): Promise requests, their pipelines and Slack threads. An init container copies it from its image in the ACR.
+- **Flux** (`headlamp_flux` from Artifact Hub, pinned in `gitops/infra/headlamp/base/controllers/helm-values.yaml`): Flux sources, Kustomizations and HelmReleases. The chart's plugin manager sidecar downloads it at start. It shows the hub's Flux only; the workload cluster's Flux is seen with `flux` on its context.
