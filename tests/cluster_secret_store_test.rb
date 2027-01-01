@@ -12,7 +12,7 @@ class ClusterSecretStoreTest < Minitest::Test
     assert_equal ['namespaces'], conditions.first.keys
 
     allowed = conditions.first.fetch('namespaces')
-    assert_equal %w[cert-manager], allowed.sort
+    assert_equal %w[cert-manager crossplane-system], allowed.sort
     refute_includes allowed, 'app-a-dev'
     refute_includes allowed, 'default'
 

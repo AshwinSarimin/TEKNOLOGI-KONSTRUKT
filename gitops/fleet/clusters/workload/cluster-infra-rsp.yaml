@@ -24,3 +24,7 @@ spec:
         stages: [controllers, configs]
         dependsOn: [external-secrets-configs]
         substitute: true
+      - name: crossplane
+        stages: [controllers, packages, providerconfigs]
+        dependsOn: [external-secrets-configs]
+        substitute: true

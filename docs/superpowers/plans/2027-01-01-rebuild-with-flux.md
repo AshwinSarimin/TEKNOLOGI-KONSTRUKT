@@ -74,7 +74,7 @@ Checked by Ashwin: `flux get helmreleases -A` Ready; the ClusterSecretStore is V
 
 **Files:** `gitops/infra/crossplane/**` (providers, XRDs, compositions from `tenants/platform/crossplane`), workload tenant list, docs.
 
-- [ ] **Step 1:** Providers in `controllers`; XRDs and compositions in `configs` (they need the provider CRDs).
+- [x] **Step 1:** Three stages: `controllers` (the Helm release), `packages` (providers, function, runtime config, the Azure credential), `providerconfigs` (they need the provider CRDs). The XRDs and compositions come with the Promises (block 5), not here.
 
 Done when: `scripts/check-render.sh` exits 0.
 If not done: split the ordering into a third Kustomization with `dependsOn`; stop and ask before adding a provider.

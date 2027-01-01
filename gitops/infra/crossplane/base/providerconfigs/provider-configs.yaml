@@ -1,0 +1,21 @@
+# Until the providers of the previous stage have installed their CRDs, this stage fails its
+# dry run and Flux retries it (retryInterval).
+apiVersion: azure.upbound.io/v1beta1
+kind: ProviderConfig
+metadata:
+  name: azure-provider
+spec:
+  credentials:
+    source: Secret
+    secretRef:
+      namespace: crossplane-system
+      name: azure-credentials
+      key: credentials
+---
+apiVersion: kubernetes.crossplane.io/v1alpha1
+kind: ProviderConfig
+metadata:
+  name: kubernetes-in-cluster
+spec:
+  credentials:
+    source: InjectedIdentity
