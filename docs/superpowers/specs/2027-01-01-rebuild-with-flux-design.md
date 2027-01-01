@@ -51,7 +51,7 @@ All four Konstrukt repositories are public, so Flux reads them without a pull se
 - Each building block is one or more commits on that branch, in the plan's order, so the branch reads as a story while it is built.
 - While testing on the MacBook, each FluxInstance and tenant `GitRepository` syncs the branch, not `main`. The last commit before the merge points them at `main`.
 - Before the merge, the last commit removes `docs/superpowers/` (this spec and the plan).
-- Ashwin squash-merges the PR when the end-to-end check passes, so `main` gets the whole platform as one commit. The PR closes issue #1 and the rebuild issue.
+- Ashwin squash-merges the PR when the end-to-end check passes, so `main` gets the whole platform as one commit. The PR closes issue #1 and the rebuild issue (number added when the issue exists).
 
 ### What moves, and in what state
 
@@ -64,7 +64,7 @@ Each block is copied from TEKNOLOGI-KONSTRUCT `main`, cleaned and converted in i
 
 ### Build and images
 
-The GitHub Actions workflows (`build-kratix-promises`, `build-rest-api`, `build-headlamp-plugin`, `build-backstage`, `test-*`) move with their components. They push to the same ACR through OIDC workload identity federation. CI keeps committing the SHA image tag to `main`, as in the old repo.
+The GitHub Actions workflows (`build-kratix-promises`, `build-rest-api`, `build-headlamp-plugin`, `build-backstage`, `test-*`) move with their components. They push to the same ACR through OIDC workload identity federation. CI commits the SHA image tag to the branch it built from (the rebuild branch while testing, `main` after the merge), as the old repo did for `main`.
 
 ## Decisions and alternatives
 
@@ -83,9 +83,9 @@ The GitHub Actions workflows (`build-kratix-promises`, `build-rest-api`, `build-
 - **Entra (Ashwin's change):** the ACR federated credential is bound to the old repository's subject. The new repo needs its own federated credential before the first image build (block 5).
 - **GitHub App (Ashwin's change):** Kratix's GitHub App must be granted access to TEKNOLOGI-KONSTRUKT-STATE, and the team onboarding pipeline needs access to this repo, before blocks 4 and 6.
 - **DNS and Entra:** the ArgoCD hostnames and redirect URIs can be removed after issue #2. Nothing new is needed as long as Headlamp and Backstage keep their hostnames.
-- **Images from a branch:** CI commits SHA image tags to `main`. On the branch, the build workflows run on push to the branch and commit the tag to the branch; the merge keeps them.
+- **Images from a branch:** on the branch, the build workflows run on push to the branch and commit the tag to the branch; the merge keeps them.
 - **A long-lived branch:** the PR is large. Each block is its own commit with its own checks, so it can be reviewed commit by commit.
-- **Drift from the old repo:** fixes made in TEKNOLOGI-KONSTRUCT during the rebuild must be ported. The old clusters are already removed, so the old repo changes no more; no port-back is expected.
+- **Drift from the old repo:** the old clusters are already removed, so TEKNOLOGI-KONSTRUCT gets no more changes during the rebuild and nothing needs porting.
 - **Flux ordering:** `dependsOn` and `wait` replace the sync waves. A block that depended on a wave (a CRD before its CR) must be split into `controllers` and `configs`. This is checked in each block.
 
 ## Out of scope
