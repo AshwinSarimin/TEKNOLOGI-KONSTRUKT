@@ -28,3 +28,11 @@ spec:
         stages: [controllers, packages, providerconfigs]
         dependsOn: [external-secrets-configs]
         substitute: true
+      - name: workload-watcher
+        stages: [configs]
+        dependsOn: [external-secrets-configs]
+        substitute: false
+      - name: konstruct-reader
+        stages: [configs]
+        dependsOn: []
+        substitute: false

@@ -28,3 +28,11 @@ spec:
         stages: [controllers, configs]
         dependsOn: [cert-manager-configs]
         substitute: true
+      - name: hub-watcher
+        stages: [configs]
+        dependsOn: [kratix-configs]
+        substitute: false
+      - name: konstruct-reader
+        stages: [configs]
+        dependsOn: []
+        substitute: false

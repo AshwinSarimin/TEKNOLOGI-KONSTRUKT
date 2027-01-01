@@ -116,7 +116,7 @@ Checked by Ashwin: a test team with a Key Vault via team onboarding, then delete
 
 **Files:** `gitops/infra/{hub-watcher,workload-watcher,konstruct-reader}/**`, their Go code, `tests/{hub_watcher_rbac_test.rb,workload_watcher_test.rb,thread_size_test.rb,gitops_revision_test.rb}`, docs.
 
-- [ ] **Step 1:** `gitops_revision_test.rb` checks the Flux revision instead of the ArgoCD one; say so in the PR.
+- [x] **Step 1:** `gitops_revision_test.rb` now checks that both FluxInstances and team onboarding follow one branch (main or the rebuild branch); `workload_watcher_test.rb` checks the tenant lists instead of the ApplicationSet and skips `kustomization.yaml` and the Namespace.
 
 Done when: `go test ./...` in each module and `for f in tests/*.rb; do ruby $f; done` show 0 failures.
 If not done: stop and ask if a watcher read ArgoCD state that Flux does not give.

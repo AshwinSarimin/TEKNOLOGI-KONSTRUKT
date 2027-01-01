@@ -1,0 +1,10 @@
+# Slack channel ids are not secrets. The bot must be a member of both channels.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hub-watcher-config
+  namespace: kratix-workloads
+data:
+  SLACK_CHANNEL_REQUESTS: "C0D0H3YF45P"   # platform-requests
+  SLACK_CHANNEL_APPROVALS: "C0D0H3ZRUNM"  # platform-approvals
+  STUCK_AFTER: "5m"

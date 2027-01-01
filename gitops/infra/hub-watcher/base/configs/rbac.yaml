@@ -1,0 +1,46 @@
+# hub-watcher: reads the Promise requests and their pipeline Jobs and pods in
+# kratix-workloads, and annotates the requests (notify.platform.teknologi.io/*).
+# A Role, not a ClusterRole: everything it touches is namespaced there.
+# RBAC cannot limit a patch to annotations; promises/shared/notify/hub_test.go
+# asserts the code patches only its own annotations.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: hub-watcher
+  namespace: kratix-workloads
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: hub-watcher
+  namespace: kratix-workloads
+rules:
+- apiGroups: ["marketplace.kratix.io"]
+  resources:
+  - namespacerequests
+  - keyvaultrequests
+  - storageaccountrequests
+  - storageaccountterraformrequests
+  - resourcegrouprequests
+  - teamonboardingrequests
+  verbs: ["get", "list", "watch", "patch"]
+- apiGroups: ["batch"]
+  resources: ["jobs"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: hub-watcher
+  namespace: kratix-workloads
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: hub-watcher
+subjects:
+- kind: ServiceAccount
+  name: hub-watcher
+  namespace: kratix-workloads

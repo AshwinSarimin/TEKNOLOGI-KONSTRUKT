@@ -40,3 +40,17 @@ To stop without deleting: `k3d cluster stop k3d-teknologi-hub-cluster k3d-teknol
 ```bash
 scripts/check-render.sh
 ```
+
+## Read-only kubeconfig for the Konstruct agent
+
+Flux creates the ServiceAccount `kube-system/konstruct-reader` on both clusters (`gitops/infra/konstruct-reader`: the `view` role plus read on the platform's API groups, Flux included, no Secrets). Build its kubeconfig with your admin kubeconfig, after every cluster create and before the one-year token expires:
+
+```bash
+scripts/konstruct-reader-kubeconfig.sh
+```
+
+It writes `~/.kube/konstruct-reader.yaml` (mode 600) with the same context names as the admin contexts, and refuses to write it if the reader can list Secrets.
+
+## Slack threads
+
+The `hub-watcher` (hub) posts one thread per Promise request in `platform-requests`; the `workload-watcher` (workload) replies `live` in the same thread and sets the check mark. The thread id travels hub to workload as the annotation `notify.platform.teknologi.io/slack-ts` on the XR. The channel ids are in `gitops/infra/hub-watcher/base/configs/config.yaml` and `gitops/infra/workload-watcher/base/configs/config.yaml`; the bot token is the Key Vault secret `platform-slack-bot-token`.

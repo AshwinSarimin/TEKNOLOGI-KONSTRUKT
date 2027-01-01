@@ -1,0 +1,47 @@
+# The workload-watcher: watches XKeyVault/XNamespace/XStorageAccount/XResourceGroup
+# for Ready, replies "live" in the request's Slack thread (thread id from the XR
+# annotation, copied there by the pipeline's stamp step) and sets the check mark
+# when every XR of the thread is live. It has no webhook: only the bot token.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: workload-watcher
+  namespace: kratix-workloads
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: workload-watcher
+  template:
+    metadata:
+      labels:
+        app: workload-watcher
+    spec:
+      serviceAccountName: workload-watcher
+      imagePullSecrets:
+      - name: workload-watcher-acr-credentials
+      containers:
+      - name: workload-watcher
+        image: teknologieur1acr.azurecr.io/kratix-notify:352ceb6d355069d92a1afd248755b203465ec820
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+          runAsNonRoot: true
+          runAsUser: 65532
+          runAsGroup: 65532
+          seccompProfile:
+            type: RuntimeDefault
+        env:
+        - name: NOTIFY_MODE
+          value: "workload"
+        - name: SLACK_BOT_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: workload-watcher-slack-bot-token
+              key: token
+        - name: SLACK_CHANNEL_REQUESTS
+          valueFrom:
+            configMapKeyRef:
+              name: workload-watcher-config
+              key: SLACK_CHANNEL_REQUESTS
