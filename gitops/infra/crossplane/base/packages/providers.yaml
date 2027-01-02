@@ -14,6 +14,15 @@ metadata:
 spec:
   package: xpkg.upbound.io/upbound/provider-azure-storage:v1.3.0
 ---
+# The family provider (the Azure ProviderConfig) is a dependency of the two above. Pinned here,
+# at the version the dependency resolution installed, so a reinstall gets the same one.
+apiVersion: pkg.crossplane.io/v1
+kind: Provider
+metadata:
+  name: upbound-provider-family-azure
+spec:
+  package: xpkg.upbound.io/upbound/provider-family-azure:v3.0.1
+---
 # provider-kubernetes acts with its own service account, cluster-admin on this cluster.
 apiVersion: v1
 kind: ServiceAccount
