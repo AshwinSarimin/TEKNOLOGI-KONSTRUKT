@@ -79,7 +79,7 @@ initContainers:
     limits:
       memory: 512Mi
 - name: kratix-console-plugin
-  image: teknologieur1acr.azurecr.io/headlamp-plugin-kratix-console:8fdd293e503c60971423635412908b258f6670f1
+  image: teknologieur1acr.azurecr.io/headlamp-plugin-kratix-console:ca29826f46db50274ad504c6cef39d076f6010d1
   imagePullPolicy: IfNotPresent
   command: [sh, -c, "cp -R /plugins/kratix-console /headlamp/plugins/"]
   volumeMounts:
