@@ -2,9 +2,52 @@
 
 From nothing to a running platform on one Apple Silicon MacBook: two k3d clusters (hub and workload) in one Colima VM, managed by Flux from this repository.
 
-Part A is done **once for the platform** (GitHub, Azure, Entra, Slack, Key Vault). Every MacBook shares it. Part B is done **on every MacBook**.
+Start with **Before you start** on the MacBook you work from. Part A is done **once for the platform** (GitHub, Azure, Entra, Slack, Key Vault). Every MacBook shares it. Part B is done **on every MacBook**.
 
 > While the rebuild branch is open, Flux syncs the branch `plan/rebuild-with-flux`, not `main` (`gitops/fleet/clusters/*/flux-system/flux-instance.yaml`).
+
+## Before you start
+
+### The MacBook
+
+- Apple Silicon, at least 16 GB memory (the Colima VM takes 6 CPUs and 8 GiB) and 60 GB free disk.
+- [Homebrew](https://brew.sh).
+- `git`: `git --version` prints a version (if macOS asks, install the Command Line Tools with `xcode-select --install`).
+
+### Access
+
+- **GitHub:** owner of `TEKNOLOGI-KONSTRUKT` and `TEKNOLOGI-KONSTRUKT-STATE`, and of the platform GitHub App.
+- **Azure:** a sign-in to the platform tenant that can read the Key Vault secrets and the app registrations. For A2 also the right to add a federated credential to the CI managed identity.
+- **Slack:** a member of the workspace with the platform channels (to see the request threads).
+
+### Tools
+
+```bash
+brew install colima docker k3d kubectl helm fluxcd/tap/flux azure-cli gh jq
+```
+
+Check: `flux version --client` prints a version.
+
+### Sign in
+
+```bash
+az login
+gh auth login
+```
+
+Pick the platform tenant and subscription when `az login` asks.
+
+Check: `az account show --query name -o tsv` prints the platform subscription; `gh auth status` shows you logged in.
+
+### The repository
+
+```bash
+git clone https://github.com/AshwinSarimin/TEKNOLOGI-KONSTRUKT.git ~/GIT/TEKNOLOGI-KONSTRUKT
+cd ~/GIT/TEKNOLOGI-KONSTRUKT
+git switch plan/rebuild-with-flux
+```
+
+Run every command below from this folder. Skip `git switch` once the branch is merged.
 
 ## Part A. Once for the platform
 
@@ -68,15 +111,7 @@ Check: `az keyvault secret list --vault-name teknologi-eur1-kv --query "[].name"
 
 ## Part B. On every MacBook
 
-### B1. Tools
-
-```bash
-brew install colima docker k3d kubectl helm fluxcd/tap/flux azure-cli gh jq
-```
-
-Check: `flux version --client` prints a version.
-
-### B2. The local ID file
+### B1. The local ID file
 
 The Azure and Entra IDs are not in this public repository. Put them in a local file; the scripts read it and `scripts/bootstrap.sh` copies them into the clusters (ConfigMap `flux-system/platform-ids`).
 
@@ -103,7 +138,7 @@ Fill in:
 
 Check: `grep -c '=.' ~/.config/konstrukt/platform.env` prints `5`.
 
-### B3. Host names
+### B2. Host names
 
 The apps resolve to the k3d load balancers on `127.0.0.1`:
 
@@ -117,7 +152,7 @@ The certificates come from Let's Encrypt staging: the browser warns once, `curl`
 
 Check: `ping -c1 headlamp.konstruct.teknologik8s.nl` resolves to `127.0.0.1`.
 
-### B4. Colima
+### B3. Colima
 
 Keep every port on this Mac only (skip if the file exists already, for example because another project in the same VM made it):
 
@@ -139,7 +174,7 @@ If Colima already runs for another project, reuse it with at least 6 CPUs and 8 
 
 Check: `docker context show` prints `colima`.
 
-### B5. The clusters
+### B4. The clusters
 
 ```bash
 scripts/k3d-up.sh
@@ -149,14 +184,13 @@ Creates `k3d-teknologi-hub-cluster` (API 6550, HTTP 8080, HTTPS 443) and `k3d-te
 
 Check: `kubectl --context k3d-k3d-teknologi-hub-cluster get nodes` and the same for `k3d-k3d-teknologi-workload-cluster` show one node `Ready`.
 
-### B6. Flux and the one hand-made credential
+### B5. Flux and the one hand-made credential
 
 ```bash
-az login --tenant "$(grep AZURE_TENANT_ID ~/.config/konstrukt/platform.env | cut -d= -f2)"
 scripts/bootstrap.sh
 ```
 
-Per cluster it installs the Flux Operator, creates `flux-system/platform-ids` and `external-secrets/azure-kv-credentials` (the client secret comes from the Key Vault and is not printed), and applies the FluxInstance.
+It needs your `az login` session (Before you start). Per cluster it installs the Flux Operator, creates `flux-system/platform-ids` and `external-secrets/azure-kv-credentials` (the client secret comes from the Key Vault and is not printed), and applies the FluxInstance.
 
 Check, after a minute:
 
@@ -165,7 +199,7 @@ kubectl --context k3d-k3d-teknologi-hub-cluster -n flux-system get fluxinstance 
 kubectl --context k3d-k3d-teknologi-workload-cluster -n flux-system get fluxinstance flux   # READY True
 ```
 
-### B7. Wait for the platform
+### B6. Wait for the platform
 
 ```bash
 scripts/status.sh
