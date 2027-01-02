@@ -16,5 +16,9 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.26'
+      # The flux CLI for the substitution check (flux envsubst --strict).
+      - uses: fluxcd/flux2/action@v2.9.6
+        with:
+          version: 2.9.6
       - name: Render every kustomization and check the fleet
         run: scripts/check-render.sh
