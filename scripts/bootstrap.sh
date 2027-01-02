@@ -29,7 +29,7 @@ CLUSTERS=("${@:-hub workload}")
 CLUSTERS=(${CLUSTERS[*]})
 
 for c in "${CLUSTERS[@]}"; do
-  kubectl --context "k3d-k3d-teknologi-$c-cluster" get nodes >/dev/null \
+  kubectl --context "k3d-konstrukt-$c" get nodes >/dev/null \
     || { echo "Cluster $c is not reachable. Run scripts/k3d-up.sh first."; exit 1; }
 done
 
@@ -43,7 +43,7 @@ CLOUD_CLIENT_SECRET="$(az keyvault secret show --subscription "$AZURE_SUBSCRIPTI
 [ -n "$CLOUD_CLIENT_SECRET" ] || { echo "Key Vault secret platform-cloud-client-secret is empty or unreadable"; exit 1; }
 
 for c in "${CLUSTERS[@]}"; do
-  ctx="k3d-k3d-teknologi-$c-cluster"
+  ctx="k3d-konstrukt-$c"
 
   echo "== $c: Flux Operator"
   helm upgrade --install flux-operator oci://ghcr.io/controlplaneio-fluxcd/charts/flux-operator \
