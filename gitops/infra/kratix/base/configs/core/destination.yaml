@@ -1,7 +1,7 @@
 apiVersion: platform.kratix.io/v1alpha1
 kind: Destination
 metadata:
-  name: k3d-teknologi-workload-cluster
+  name: konstrukt-workload
   namespace: kratix-platform-system
   labels:
     environment: dev

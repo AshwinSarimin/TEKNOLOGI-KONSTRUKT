@@ -1,4 +1,4 @@
-# Test with: kubectl apply -f example-request.yaml --context k3d-k3d-teknologi-hub-cluster
+# Test with: kubectl apply -f example-request.yaml --context k3d-konstrukt-hub
 apiVersion: marketplace.kratix.io/v1alpha1
 kind: NamespaceRequest
 metadata:

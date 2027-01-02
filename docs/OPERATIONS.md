@@ -1,13 +1,13 @@
 # Operations
 
-All commands run from the repository root. The kube contexts are `k3d-k3d-teknologi-hub-cluster` and `k3d-k3d-teknologi-workload-cluster`.
+All commands run from the repository root. The kube contexts are `k3d-konstrukt-hub` and `k3d-konstrukt-workload`.
 
 ## Health
 
 ```bash
 scripts/status.sh
-flux --context k3d-k3d-teknologi-hub-cluster get kustomizations
-flux --context k3d-k3d-teknologi-hub-cluster get helmreleases -A
+flux --context k3d-konstrukt-hub get kustomizations
+flux --context k3d-konstrukt-hub get helmreleases -A
 ```
 
 ## Make Flux apply a change now
@@ -15,8 +15,8 @@ flux --context k3d-k3d-teknologi-hub-cluster get helmreleases -A
 Flux polls the repository every minute and each tenant every 30 minutes. To apply at once:
 
 ```bash
-flux --context k3d-k3d-teknologi-hub-cluster reconcile source git flux-system
-flux --context k3d-k3d-teknologi-hub-cluster reconcile kustomization <tenant>-<stage>
+flux --context k3d-konstrukt-hub reconcile source git flux-system
+flux --context k3d-konstrukt-hub reconcile kustomization <tenant>-<stage>
 ```
 
 ## Add a tenant to a cluster
@@ -33,7 +33,7 @@ scripts/k3d-up.sh
 scripts/status.sh
 ```
 
-To stop without deleting: `k3d cluster stop k3d-teknologi-hub-cluster k3d-teknologi-workload-cluster`.
+To stop without deleting: `k3d cluster stop konstrukt-hub konstrukt-workload`.
 
 ## Offline checks before a commit
 
@@ -69,8 +69,8 @@ az keyvault secret show --vault-name "$KV_NAME" --name platform-rest-api-keys --
 az keyvault secret set --vault-name "$KV_NAME" --name platform-rest-api-keys --file "$REST_API_KEYS_FILE" --output none
 rm "$REST_API_KEYS_FILE"
 
-kubectl --context k3d-k3d-teknologi-hub-cluster -n rest-api annotate externalsecret rest-api-key force-sync="$(date +%s)" --overwrite
-kubectl --context k3d-k3d-teknologi-hub-cluster -n rest-api rollout restart deployment/rest-api
+kubectl --context k3d-konstrukt-hub -n rest-api annotate externalsecret rest-api-key force-sync="$(date +%s)" --overwrite
+kubectl --context k3d-konstrukt-hub -n rest-api rollout restart deployment/rest-api
 ```
 
 Submit a request:
@@ -94,7 +94,7 @@ The image is `rest-api:latest`; after CI built a new one, restart the Deployment
 - The Flux plugin: raise `version` under `pluginsManager` in `gitops/infra/headlamp/base/controllers/helm-values.yaml`. If the Flux pages are missing, read the sidecar log:
 
 ```bash
-kubectl --context k3d-k3d-teknologi-hub-cluster -n headlamp logs deploy/headlamp -c headlamp-plugin
+kubectl --context k3d-konstrukt-hub -n headlamp logs deploy/headlamp -c headlamp-plugin
 ```
 
 ## Backstage
@@ -102,7 +102,7 @@ kubectl --context k3d-k3d-teknologi-hub-cluster -n headlamp logs deploy/headlamp
 - A new image: CI pushes `backstage:latest` on every change to `backstage/app`. Restart to pick it up:
 
 ```bash
-kubectl --context k3d-k3d-teknologi-hub-cluster -n backstage rollout restart deployment/backstage
+kubectl --context k3d-konstrukt-hub -n backstage rollout restart deployment/backstage
 ```
 
 - The catalog and templates come from the branch in `CATALOG_REF` (`gitops/fleet/common/runtime-info.yaml`). A new team appears after its onboarding pull request is merged into that branch and the catalog refreshes (a few minutes).

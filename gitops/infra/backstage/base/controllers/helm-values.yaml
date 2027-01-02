@@ -147,7 +147,7 @@ backstage:
           clusters:
             # Hub cluster — Backstage runs in it, so use the pod's own service account
             # (authProvider serviceAccount + no token = in-cluster config)
-            - name: k3d-teknologi-hub-cluster
+            - name: konstrukt-hub
               url: https://kubernetes.default.svc
               authProvider: serviceAccount
               caFile: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt

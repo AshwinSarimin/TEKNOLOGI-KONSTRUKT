@@ -3,7 +3,7 @@
 # Usage: scripts/status.sh
 set -uo pipefail
 
-for ctx in k3d-k3d-teknologi-hub-cluster k3d-k3d-teknologi-workload-cluster; do
+for ctx in k3d-konstrukt-hub k3d-konstrukt-workload; do
   echo "################ $ctx"
   echo "== Flux"
   kubectl --context "$ctx" -n flux-system get fluxinstance,resourcesets 2>/dev/null

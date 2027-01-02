@@ -14,7 +14,7 @@ OUT="${1:-$HOME/.kube/konstruct-reader.yaml}"
 SA="konstruct-reader"
 NS="kube-system"
 DURATION="8760h"
-CONTEXTS=(k3d-k3d-teknologi-hub-cluster k3d-k3d-teknologi-workload-cluster)
+CONTEXTS=(k3d-konstrukt-hub k3d-konstrukt-workload)
 
 command -v kubectl >/dev/null || { echo "Missing tool: kubectl"; exit 1; }
 

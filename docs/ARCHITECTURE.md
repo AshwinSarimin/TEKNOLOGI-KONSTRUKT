@@ -6,8 +6,8 @@ Two k3d clusters in one Colima VM:
 
 | Cluster | Runs |
 |---|---|
-| hub (`k3d-teknologi-hub-cluster`) | Kratix and the Promises, the hub-watcher, the REST API, Headlamp, Backstage, External Secrets, cert-manager |
-| workload (`k3d-teknologi-workload-cluster`) | Crossplane (Azure and Kubernetes providers), the workload-watcher, External Secrets, cert-manager, and everything Kratix schedules to it |
+| hub (`konstrukt-hub`) | Kratix and the Promises, the hub-watcher, the REST API, Headlamp, Backstage, External Secrets, cert-manager |
+| workload (`konstrukt-workload`) | Crossplane (Azure and Kubernetes providers), the workload-watcher, External Secrets, cert-manager, and everything Kratix schedules to it |
 
 Each cluster runs its own Flux, installed by the Flux Operator and described by a `FluxInstance` in `gitops/fleet/clusters/<cluster>/flux-system/`. Flux syncs that folder from this repository. From there:
 

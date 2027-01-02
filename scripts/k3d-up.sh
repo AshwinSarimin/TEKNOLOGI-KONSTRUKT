@@ -7,8 +7,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 . "$ROOT/scripts/platform-env.sh"
 
-HUB="k3d-teknologi-hub-cluster"
-WORKLOAD="k3d-teknologi-workload-cluster"
+HUB="konstrukt-hub"
+WORKLOAD="konstrukt-workload"
 PROXY_ARG='--kube-proxy-arg=proxy-mode=ipvs@server:*'
 
 # Go runtime limits for the k3s server process (API server, controllers, scheduler, kubelet

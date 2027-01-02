@@ -13,4 +13,4 @@ patches:
     patch: |
       - op: replace
         path: /data/CLUSTER_NAME
-        value: k3d-teknologi-workload-cluster
+        value: konstrukt-workload

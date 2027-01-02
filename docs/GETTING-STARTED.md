@@ -5,7 +5,7 @@ A walk through one Promise request, from the request to a live namespace on the 
 ## 1. See what you can request
 
 ```bash
-kubectl --context k3d-k3d-teknologi-hub-cluster get promises
+kubectl --context k3d-konstrukt-hub get promises
 ```
 
 Six Promises: `namespace`, `resource-group`, `keyvault`, `storage-account`, `storage-account-terraform` and `team-onboarding`. What each makes: [ARCHITECTURE.md](./ARCHITECTURE.md#promises).
@@ -26,7 +26,7 @@ spec:
   environment: dev
   networkVisibility: public
 EOF
-kubectl --context k3d-k3d-teknologi-hub-cluster apply -f "$TMPDIR/first-request.yaml"
+kubectl --context k3d-konstrukt-hub apply -f "$TMPDIR/first-request.yaml"
 ```
 
 The same request can come from Backstage (the *Namespace request* template) or from the REST API ([OPERATIONS.md](./OPERATIONS.md#rest-api-callers)).
@@ -34,8 +34,8 @@ The same request can come from Backstage (the *Namespace request* template) or f
 ## 3. Follow it on the hub
 
 ```bash
-kubectl --context k3d-k3d-teknologi-hub-cluster -n kratix-workloads get namespacerequest first-dev-ns
-kubectl --context k3d-k3d-teknologi-hub-cluster -n kratix-workloads get pods -l kratix.io/promise-name=namespace
+kubectl --context k3d-konstrukt-hub -n kratix-workloads get namespacerequest first-dev-ns
+kubectl --context k3d-konstrukt-hub -n kratix-workloads get pods -l kratix.io/promise-name=namespace
 ```
 
 The pipeline pod runs three steps: the XR is written, the ownership gate reserves the name for this request, and the Slack thread id is stamped on the XR. The `hub-watcher` opens a thread in `platform-requests`.
@@ -47,9 +47,9 @@ In Headlamp, the Kratix console shows the request and its pipeline.
 Kratix pushes the XR to TEKNOLOGI-KONSTRUKT-STATE (`workload/resources/`). Flux on the workload cluster applies it, and Crossplane makes the namespace:
 
 ```bash
-flux --context k3d-k3d-teknologi-workload-cluster get kustomizations kratix-resources
-kubectl --context k3d-k3d-teknologi-workload-cluster get xnamespaces
-kubectl --context k3d-k3d-teknologi-workload-cluster get namespace first-dev
+flux --context k3d-konstrukt-workload get kustomizations kratix-resources
+kubectl --context k3d-konstrukt-workload get xnamespaces
+kubectl --context k3d-konstrukt-workload get namespace first-dev
 ```
 
 When the XR is Ready, the `workload-watcher` replies `live` in the Slack thread.
@@ -57,7 +57,7 @@ When the XR is Ready, the `workload-watcher` replies `live` in the Slack thread.
 ## 5. Clean up
 
 ```bash
-kubectl --context k3d-k3d-teknologi-hub-cluster delete -f "$TMPDIR/first-request.yaml"
+kubectl --context k3d-konstrukt-hub delete -f "$TMPDIR/first-request.yaml"
 ```
 
 Kratix removes the XR from the state repository and Flux prunes it; Crossplane deletes the namespace.
