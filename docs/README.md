@@ -23,4 +23,4 @@ The structure follows [Diátaxis](https://diataxis.fr), the same way as TEKNOLOG
 5. **Say what is not tested:** `(verify)`.
 6. **No secret values and no IDs,** only the name and where it lives. This repository is public.
 
-`superpowers/` holds the design documents of features while they are built.
+A feature's design and plan go in `superpowers/` in its plan PR, and are removed when the feature is built.

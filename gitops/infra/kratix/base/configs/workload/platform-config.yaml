@@ -10,7 +10,7 @@ data:
   # Where the Team onboarding Promise opens its PR: this repo (platform-model/organization/teams/).
   organizationOwner: AshwinSarimin
   organizationRepo: TEKNOLOGI-KONSTRUKT
-  # The branch the team files go to. The rebuild branch while it is tested, then main.
+  # The branch the team files go to.
   organizationBaseBranch: main
   githubAppId: "4461973"
   githubAppInstallationId: "150674345"
