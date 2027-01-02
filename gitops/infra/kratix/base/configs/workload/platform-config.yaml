@@ -11,7 +11,7 @@ data:
   organizationOwner: AshwinSarimin
   organizationRepo: TEKNOLOGI-KONSTRUKT
   # The branch the team files go to. The rebuild branch while it is tested, then main.
-  organizationBaseBranch: plan/rebuild-with-flux
+  organizationBaseBranch: main
   githubAppId: "4461973"
   githubAppInstallationId: "150674345"
   terraformBackendResourceGroup: teknologi-eur1-prd-management-rg

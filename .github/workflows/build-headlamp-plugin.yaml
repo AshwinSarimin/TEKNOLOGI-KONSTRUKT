@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - plan/rebuild-with-flux
     paths:
       - 'headlamp/plugins/kratix-console/**'
       - '.github/workflows/build-headlamp-plugin.yaml'
@@ -80,7 +79,7 @@ jobs:
   update-image-tag:
     name: Update the image tag on the branch
     needs: [build-and-push]
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/plan/rebuild-with-flux'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     # The app ID variable and private key secret are prd environment values.
     environment: prd

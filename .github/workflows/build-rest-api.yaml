@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - plan/rebuild-with-flux
     paths:
       - 'services/rest-api/**'
       - '.github/workflows/build-rest-api.yaml'

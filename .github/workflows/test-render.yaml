@@ -3,7 +3,7 @@ name: Render and fleet checks
 on:
   pull_request:
   push:
-    branches: [main, plan/rebuild-with-flux]
+    branches: [main]
 
 permissions:
   contents: read

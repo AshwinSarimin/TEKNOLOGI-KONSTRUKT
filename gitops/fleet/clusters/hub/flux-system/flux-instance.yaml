@@ -27,5 +27,5 @@ spec:
   sync:
     kind: GitRepository
     url: "https://github.com/AshwinSarimin/TEKNOLOGI-KONSTRUKT.git"
-    ref: "refs/heads/plan/rebuild-with-flux"
+    ref: "refs/heads/main"
     path: "gitops/fleet/clusters/hub"

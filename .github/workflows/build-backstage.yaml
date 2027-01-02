@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - main
-      - plan/rebuild-with-flux
     paths:
       - 'backstage/app/**'
       - '.github/workflows/build-backstage.yaml'

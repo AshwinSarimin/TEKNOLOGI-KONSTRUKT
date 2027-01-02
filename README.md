@@ -15,21 +15,9 @@ A self-service platform on Kratix, Crossplane, Flux, Headlamp and Backstage, on 
 | Backstage | https://backstage.konstrukt.teknologik8s.nl |
 | REST API | https://rest-api.konstrukt.teknologik8s.nl |
 
-## Deploy from scratch on a MacBook
+## Deploy
 
-Full steps with checks: [docs/INSTALLATION.md](./docs/INSTALLATION.md). In short:
-
-1. Once for the platform: the GitHub App on both repositories, the CI federated credential, the Key Vault secrets (INSTALLATION Part A).
-2. `brew install colima docker k3d kubectl helm fluxcd/tap/flux azure-cli gh jq`
-3. The local ID file `~/.config/konstrukt/platform.env` (IDs and the Let's Encrypt e-mail, no secrets).
-4. The host names in `/etc/hosts`.
-5. `colima start --cpu 6 --memory 8 --disk 60 --kubernetes=false`
-6. `scripts/k3d-up.sh`
-7. `az login`, then `scripts/bootstrap.sh`
-8. `scripts/status.sh` until everything is Ready.
-9. Optional, for the Konstruct agent: `scripts/konstruct-reader-kubeconfig.sh` (a read-only kubeconfig).
-
-First request: [docs/GETTING-STARTED.md](./docs/GETTING-STARTED.md).
+Install the platform on a MacBook: [docs/INSTALLATION.md](./docs/INSTALLATION.md). Make a first request: [docs/GETTING-STARTED.md](./docs/GETTING-STARTED.md).
 
 ## Operate
 
