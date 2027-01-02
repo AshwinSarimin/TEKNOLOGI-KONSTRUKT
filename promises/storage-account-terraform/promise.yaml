@@ -65,10 +65,10 @@ spec:
           - name: acr-credentials
           containers:
           - name: ownership-gate
-            image: teknologieur1acr.azurecr.io/kratix-ownership:352ceb6d355069d92a1afd248755b203465ec820
+            image: teknologieur1acr.azurecr.io/kratix-ownership:ca29826f46db50274ad504c6cef39d076f6010d1
             imagePullPolicy: Always
           - name: configure-tf
-            image: teknologieur1acr.azurecr.io/kratix-storage-account-terraform:352ceb6d355069d92a1afd248755b203465ec820
+            image: teknologieur1acr.azurecr.io/kratix-storage-account-terraform:ca29826f46db50274ad504c6cef39d076f6010d1
             securityContext:
               allowPrivilegeEscalation: false
               capabilities:
@@ -127,13 +127,13 @@ spec:
           - name: acr-credentials
           containers:
           - name: ownership-gate
-            image: teknologieur1acr.azurecr.io/kratix-ownership:352ceb6d355069d92a1afd248755b203465ec820
+            image: teknologieur1acr.azurecr.io/kratix-ownership:ca29826f46db50274ad504c6cef39d076f6010d1
             imagePullPolicy: Always
             env:
             - name: OWNERSHIP_MODE
               value: verify
           - name: destroy-tf
-            image: teknologieur1acr.azurecr.io/kratix-storage-account-terraform:352ceb6d355069d92a1afd248755b203465ec820
+            image: teknologieur1acr.azurecr.io/kratix-storage-account-terraform:ca29826f46db50274ad504c6cef39d076f6010d1
             imagePullPolicy: Always
             securityContext:
               allowPrivilegeEscalation: false

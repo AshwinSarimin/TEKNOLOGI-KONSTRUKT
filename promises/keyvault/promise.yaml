@@ -186,7 +186,7 @@ spec:
           - name: acr-credentials
           containers:
           - name: configure-keyvault
-            image: teknologieur1acr.azurecr.io/kratix-keyvault:352ceb6d355069d92a1afd248755b203465ec820
+            image: teknologieur1acr.azurecr.io/kratix-keyvault:ca29826f46db50274ad504c6cef39d076f6010d1
             securityContext:
               allowPrivilegeEscalation: false
               capabilities:
@@ -203,13 +203,13 @@ spec:
                   name: platform-config
                   key: azureTenantId
           - name: ownership-gate
-            image: teknologieur1acr.azurecr.io/kratix-ownership:352ceb6d355069d92a1afd248755b203465ec820
+            image: teknologieur1acr.azurecr.io/kratix-ownership:ca29826f46db50274ad504c6cef39d076f6010d1
             imagePullPolicy: Always
           # Stamp: copies the Slack thread id (set on the request by the hub-watcher)
           # onto the XR in the output, so the workload cluster replies "live" in the
           # same thread. Never fails the request: no thread id means no stamp.
           - name: notify
-            image: teknologieur1acr.azurecr.io/kratix-notify:352ceb6d355069d92a1afd248755b203465ec820
+            image: teknologieur1acr.azurecr.io/kratix-notify:ca29826f46db50274ad504c6cef39d076f6010d1
             securityContext:
               allowPrivilegeEscalation: false
               capabilities:

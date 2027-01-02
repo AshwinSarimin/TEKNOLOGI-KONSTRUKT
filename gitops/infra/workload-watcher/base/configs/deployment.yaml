@@ -22,7 +22,7 @@ spec:
       - name: workload-watcher-acr-credentials
       containers:
       - name: workload-watcher
-        image: teknologieur1acr.azurecr.io/kratix-notify:352ceb6d355069d92a1afd248755b203465ec820
+        image: teknologieur1acr.azurecr.io/kratix-notify:ca29826f46db50274ad504c6cef39d076f6010d1
         securityContext:
           allowPrivilegeEscalation: false
           capabilities:
