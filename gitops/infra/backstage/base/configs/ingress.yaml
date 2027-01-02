@@ -7,10 +7,10 @@ spec:
   ingressClassName: traefik
   tls:
   - hosts:
-    - backstage.konstruct.teknologik8s.nl
+    - backstage.konstrukt.teknologik8s.nl
     secretName: backstage-tls
   rules:
-  - host: backstage.konstruct.teknologik8s.nl
+  - host: backstage.konstrukt.teknologik8s.nl
     http:
       paths:
       - path: /

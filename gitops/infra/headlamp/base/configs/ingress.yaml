@@ -7,10 +7,10 @@ spec:
   ingressClassName: traefik
   tls:
   - hosts:
-    - headlamp.konstruct.teknologik8s.nl
+    - headlamp.konstrukt.teknologik8s.nl
     secretName: headlamp-tls
   rules:
-  - host: headlamp.konstruct.teknologik8s.nl
+  - host: headlamp.konstrukt.teknologik8s.nl
     http:
       paths:
       - path: /

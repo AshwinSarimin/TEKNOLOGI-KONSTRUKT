@@ -8,7 +8,7 @@ metadata:
 spec:
   secretName: headlamp-tls
   dnsNames:
-    - headlamp.konstruct.teknologik8s.nl
+    - headlamp.konstrukt.teknologik8s.nl
   issuerRef:
     name: letsencrypt-staging
     kind: ClusterIssuer

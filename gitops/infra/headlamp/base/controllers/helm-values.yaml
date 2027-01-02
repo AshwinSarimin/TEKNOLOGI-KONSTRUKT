@@ -20,7 +20,7 @@ config:
       hasScopes: true
     # Non-empty so the chart passes -oidc-callback-url; the value itself comes
     # from OIDC_CALLBACK_URL in the Secret.
-    callbackURL: "https://headlamp.konstruct.teknologik8s.nl/oidc-callback"
+    callbackURL: "https://headlamp.konstrukt.teknologik8s.nl/oidc-callback"
   # The Kratix console plugin (initContainer below) and the Flux plugin
   # (pluginsManager below) both land in the chart's plugins-dir volume.
   pluginsDir: /headlamp/plugins

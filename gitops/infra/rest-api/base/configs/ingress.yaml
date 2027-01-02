@@ -7,10 +7,10 @@ spec:
   ingressClassName: traefik
   tls:
   - hosts:
-    - rest-api.konstruct.teknologik8s.nl
+    - rest-api.konstrukt.teknologik8s.nl
     secretName: rest-api-tls
   rules:
-  - host: rest-api.konstruct.teknologik8s.nl
+  - host: rest-api.konstrukt.teknologik8s.nl
     http:
       paths:
       - path: /

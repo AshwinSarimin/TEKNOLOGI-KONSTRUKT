@@ -65,7 +65,7 @@ backstage:
   appConfig:
     app:
       title: TEKNOLOGI-KONSTRUKT
-      baseUrl: https://backstage.konstruct.teknologik8s.nl
+      baseUrl: https://backstage.konstrukt.teknologik8s.nl
       packages: all
       extensions:
         # Disable built-in nav items — sidebar handles them via NavContentBlueprint
@@ -79,7 +79,7 @@ backstage:
     organization:
       name: TEKNOLOGI-KONSTRUKT
     backend:
-      baseUrl: https://backstage.konstruct.teknologik8s.nl
+      baseUrl: https://backstage.konstrukt.teknologik8s.nl
       listen:
         port: 7007
       database:
@@ -87,7 +87,7 @@ backstage:
         connection:
           directory: /app/data
       cors:
-        origin: https://backstage.konstruct.teknologik8s.nl
+        origin: https://backstage.konstrukt.teknologik8s.nl
         methods: [GET, HEAD, PATCH, POST, PUT, DELETE]
         credentials: true
     integrations:
@@ -172,7 +172,7 @@ backstage:
       providers:
         # Entra ID (Microsoft) — primary enterprise identity provider.
         # The app registration is a manual step; it needs the redirect URI
-        # https://backstage.konstruct.teknologik8s.nl/api/auth/microsoft/handler/frame.
+        # https://backstage.konstrukt.teknologik8s.nl/api/auth/microsoft/handler/frame.
         microsoft:
           development:
             clientId: $${ENTRA_CLIENT_ID}
@@ -187,7 +187,7 @@ backstage:
         # matches the signed-in GitHub account's node ID against each catalog
         # User's github.com/user-id annotation. Requires the GitHub App to have
         # "Sign in with GitHub" enabled and callback URL
-        # https://backstage.konstruct.teknologik8s.nl/api/auth/github/handler/frame
+        # https://backstage.konstrukt.teknologik8s.nl/api/auth/github/handler/frame
         # registered — both are GitHub App console settings, not committed here.
         github:
           development:

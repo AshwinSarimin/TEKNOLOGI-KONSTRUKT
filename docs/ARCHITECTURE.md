@@ -39,7 +39,7 @@ The pipeline images are in the ACR, tagged with the commit that built them; CI w
 
 ## Headlamp
 
-Headlamp runs on the hub at `https://headlamp.konstruct.teknologik8s.nl`. Users sign in with Entra ID; Headlamp calls the hub API server with the user's own token (its ServiceAccount has no rights), and the API server maps the token's groups to `oidc:<group object ID>`. Read rights come from `gitops/infra/headlamp/base/configs/rbac.yaml`, rendered from `platform-model/model.yaml`.
+Headlamp runs on the hub at `https://headlamp.konstrukt.teknologik8s.nl`. Users sign in with Entra ID; Headlamp calls the hub API server with the user's own token (its ServiceAccount has no rights), and the API server maps the token's groups to `oidc:<group object ID>`. Read rights come from `gitops/infra/headlamp/base/configs/rbac.yaml`, rendered from `platform-model/model.yaml`.
 
 Two plugins:
 
@@ -48,6 +48,6 @@ Two plugins:
 
 ## Backstage
 
-Backstage runs on the hub at `https://backstage.konstruct.teknologik8s.nl`: the catalog (business units, people, teams, platform components), the Software Templates that create Promise requests on the hub, and sign-in with Entra ID or GitHub (each resolved to a catalog User; no guest). Who may use which template comes from `platform-model/model.yaml` (`accessLevels.generated.ts`, rendered by `scripts/render-model.rb`).
+Backstage runs on the hub at `https://backstage.konstrukt.teknologik8s.nl`: the catalog (business units, people, teams, platform components), the Software Templates that create Promise requests on the hub, and sign-in with Entra ID or GitHub (each resolved to a catalog User; no guest). Who may use which template comes from `platform-model/model.yaml` (`accessLevels.generated.ts`, rendered by `scripts/render-model.rb`).
 
 Backstage reads the catalog and the templates from GitHub at the branch `CATALOG_REF` (`gitops/fleet/common/runtime-info.yaml`, default `main`). It cannot read a branch whose name has a slash. Its data (SQLite) is on the PersistentVolumeClaim `backstage-data`.

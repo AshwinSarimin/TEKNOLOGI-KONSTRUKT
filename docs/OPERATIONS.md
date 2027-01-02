@@ -57,7 +57,7 @@ The `hub-watcher` (hub) posts one thread per Promise request in `platform-reques
 
 ## REST API callers
 
-The REST API (`https://rest-api.konstruct.teknologik8s.nl`) gives each caller its own bearer token. The Key Vault secret `platform-rest-api-keys` is a JSON object of caller ID to token. Caller IDs are lowercase letters, digits or hyphens (at most 63); tokens are distinct, 32 to 256 non-space ASCII characters (`openssl rand -hex 32`). Writing the secret replaces the whole map.
+The REST API (`https://rest-api.konstrukt.teknologik8s.nl`) gives each caller its own bearer token. The Key Vault secret `platform-rest-api-keys` is a JSON object of caller ID to token. Caller IDs are lowercase letters, digits or hyphens (at most 63); tokens are distinct, 32 to 256 non-space ASCII characters (`openssl rand -hex 32`). Writing the secret replaces the whole map.
 
 Add or rotate a caller, then load it:
 
@@ -78,7 +78,7 @@ Submit a request:
 ```bash
 REST_API_TOKEN="$(az keyvault secret show --vault-name teknologi-eur1-kv \
   --name platform-rest-api-keys --query value -o tsv | jq -r '.["platform-automation"]')"
-curl -k --fail-with-body https://rest-api.konstruct.teknologik8s.nl/apply \
+curl -k --fail-with-body https://rest-api.konstrukt.teknologik8s.nl/apply \
   -H "Authorization: Bearer $REST_API_TOKEN" -H 'Content-Type: application/json' \
   --data '{"kind":"NamespaceRequest","name":"example-dev-ns","spec":{"namespaceName":"example-dev","environment":"dev","networkVisibility":"public"}}'
 unset REST_API_TOKEN

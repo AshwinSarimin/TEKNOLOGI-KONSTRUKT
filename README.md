@@ -11,9 +11,9 @@ A self-service platform on Kratix, Crossplane, Flux, Headlamp and Backstage, on 
 
 | App | URL |
 |---|---|
-| Headlamp (Kratix and Flux views) | https://headlamp.konstruct.teknologik8s.nl |
-| Backstage | https://backstage.konstruct.teknologik8s.nl |
-| REST API | https://rest-api.konstruct.teknologik8s.nl |
+| Headlamp (Kratix and Flux views) | https://headlamp.konstrukt.teknologik8s.nl |
+| Backstage | https://backstage.konstrukt.teknologik8s.nl |
+| REST API | https://rest-api.konstrukt.teknologik8s.nl |
 
 ## Deploy from scratch on a MacBook
 
