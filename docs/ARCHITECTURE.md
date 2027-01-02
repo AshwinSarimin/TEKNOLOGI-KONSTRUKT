@@ -44,7 +44,7 @@ Headlamp runs on the hub at `https://headlamp.konstrukt.teknologik8s.nl`. Users 
 Two plugins:
 
 - **kratix-console** (`headlamp/plugins/kratix-console`): Promise requests, their pipelines and Slack threads. An init container copies it from its image in the ACR.
-- **Flux** (`headlamp_flux` from Artifact Hub, pinned in `gitops/infra/headlamp/base/controllers/helm-values.yaml`): Flux sources, Kustomizations and HelmReleases. The chart's plugin manager sidecar downloads it at start. It shows the hub's Flux only; the workload cluster's Flux is seen with `flux` on its context.
+- **Flux** (`headlamp_flux` from Artifact Hub, pinned in `gitops/infra/headlamp/base/controllers/helm-values.yaml`): Flux sources, Kustomizations and HelmReleases. The init container `flux-plugin` installs it before Headlamp starts, then the init container `kratix-console-plugin` copies the Kratix console in. It shows the hub's Flux only; the workload cluster's Flux is seen with `flux` on its context.
 
 ## Backstage
 

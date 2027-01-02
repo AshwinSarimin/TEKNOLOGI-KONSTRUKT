@@ -91,10 +91,10 @@ The image is `rest-api:latest`; after CI built a new one, restart the Deployment
 ## Headlamp plugins
 
 - A new kratix-console image: CI builds it on every change to `headlamp/plugins/kratix-console` and commits its tag to `helm-values.yaml`; Flux upgrades the release.
-- The Flux plugin: raise `version` under `pluginsManager` in `gitops/infra/headlamp/base/controllers/helm-values.yaml`. If the Flux pages are missing, read the sidecar log:
+- The Flux plugin: raise `version` in the command of the init container `flux-plugin` in `gitops/infra/headlamp/base/controllers/helm-values.yaml`. If the Flux pages are missing, read the log of the init container `flux-plugin`:
 
 ```bash
-kubectl --context k3d-konstrukt-hub -n headlamp logs deploy/headlamp -c headlamp-plugin
+kubectl --context k3d-konstrukt-hub -n headlamp logs deploy/headlamp -c flux-plugin
 ```
 
 ## Backstage

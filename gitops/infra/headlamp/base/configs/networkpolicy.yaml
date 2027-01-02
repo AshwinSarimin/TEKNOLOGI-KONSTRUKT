@@ -2,7 +2,7 @@
 #   ingress: Traefik on Headlamp's port (4466)
 #   egress:  DNS, the Kubernetes API server (all calls as the signed-in user),
 #            and public addresses on 443: Entra ID (OIDC) and the Flux plugin
-#            download (Artifact Hub, npm) by the plugin manager sidecar
+#            download (Artifact Hub, npm) by the flux-plugin init container
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
