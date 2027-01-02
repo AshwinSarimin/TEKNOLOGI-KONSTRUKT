@@ -1,0 +1,8 @@
+# Also created by scripts/bootstrap.sh, which puts the Key Vault credential in it:
+# never pruned, so that credential survives a change here.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: external-secrets
+  annotations:
+    kustomize.toolkit.fluxcd.io/prune: disabled

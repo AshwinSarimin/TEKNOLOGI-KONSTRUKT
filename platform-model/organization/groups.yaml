@@ -1,0 +1,63 @@
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: platform-engineering
+  namespace: default
+  description: TEKNOLOGI Platform Engineering — provides self-service infrastructure to all teams
+spec:
+  type: department
+  profile:
+    displayName: Platform Engineering
+    email: platform@teknologi.nl
+  children:
+    - platform
+    - product
+    - research
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: platform
+  namespace: default
+  description: Core platform tooling, developer experience, GitOps infrastructure, and Kratix orchestration
+  annotations:
+    backstage.io/kubernetes-id: platform
+spec:
+  type: team
+  profile:
+    displayName: Platform
+    email: platform-core@teknologi.nl
+  parent: platform-engineering
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: product
+  namespace: default
+  description: Kafka and Confluent capabilities for stream-aligned teams
+  annotations:
+    backstage.io/kubernetes-id: product
+spec:
+  type: team
+  profile:
+    displayName: Product
+    email: product@teknologi.nl
+  parent: platform-engineering
+  children: []
+---
+apiVersion: backstage.io/v1alpha1
+kind: Group
+metadata:
+  name: research
+  namespace: default
+  description: Reliability engineering — observability and shared platform services for business-unit teams
+  annotations:
+    backstage.io/kubernetes-id: research
+spec:
+  type: team
+  profile:
+    displayName: Research
+    email: research@teknologi.nl
+  parent: platform-engineering
+  children: []

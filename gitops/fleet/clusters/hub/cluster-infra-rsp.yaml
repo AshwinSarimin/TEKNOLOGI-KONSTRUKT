@@ -1,0 +1,50 @@
+# The platform tenants of the hub cluster, in gitops/infra/<name>/overlays/hub/<stage>.
+# Per tenant:
+#   stages:     the folders applied in this order, each one after the previous is Ready
+#               (controllers: the Helm release with its CRDs; configs: objects that need them)
+#   dependsOn:  Kustomizations (<tenant>-<stage>) that must be Ready before the first stage
+#   substitute: true to replace ${NAME} from flux-runtime-info and platform-ids
+apiVersion: fluxcd.controlplane.io/v1
+kind: ResourceSetInputProvider
+metadata:
+  name: cluster-infra
+  namespace: flux-system
+  labels:
+    type: cluster-infra
+spec:
+  type: Static
+  defaultValues:
+    cluster: hub
+    tenants:
+      - name: external-secrets
+        stages: [controllers, configs]
+        dependsOn: []
+        substitute: true
+      - name: cert-manager
+        stages: [controllers, configs]
+        dependsOn: [external-secrets-configs]
+        substitute: true
+      - name: kratix
+        stages: [controllers, configs]
+        dependsOn: [cert-manager-configs]
+        substitute: true
+      - name: hub-watcher
+        stages: [configs]
+        dependsOn: [kratix-configs]
+        substitute: false
+      - name: konstruct-reader
+        stages: [configs]
+        dependsOn: []
+        substitute: false
+      - name: rest-api
+        stages: [configs]
+        dependsOn: [kratix-configs, cert-manager-configs]
+        substitute: false
+      - name: headlamp
+        stages: [controllers, configs]
+        dependsOn: [kratix-configs, cert-manager-configs]
+        substitute: true
+      - name: backstage
+        stages: [controllers, configs]
+        dependsOn: [kratix-configs, cert-manager-configs]
+        substitute: true

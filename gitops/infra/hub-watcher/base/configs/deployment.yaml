@@ -1,0 +1,45 @@
+# hub-watcher: one Slack thread per request, up to "pushed to Git". The same
+# image as the pipelines' notify container (promises/shared/notify), in hub mode.
+# The ACR pull secret acr-credentials already exists in this namespace on the hub
+# (gitops/infra/kratix).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hub-watcher
+  namespace: kratix-workloads
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hub-watcher
+  template:
+    metadata:
+      labels:
+        app: hub-watcher
+    spec:
+      serviceAccountName: hub-watcher
+      imagePullSecrets:
+      - name: acr-credentials
+      containers:
+      - name: hub-watcher
+        image: teknologieur1acr.azurecr.io/kratix-notify:352ceb6d355069d92a1afd248755b203465ec820
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop: [ALL]
+          runAsNonRoot: true
+          runAsUser: 65532
+          runAsGroup: 65532
+          seccompProfile:
+            type: RuntimeDefault
+        envFrom:
+        - configMapRef:
+            name: hub-watcher-config
+        env:
+        - name: NOTIFY_MODE
+          value: "hub"
+        - name: SLACK_BOT_TOKEN
+          valueFrom:
+            secretKeyRef:
+              name: slack-bot-token
+              key: token

@@ -1,0 +1,10 @@
+# The Promises installed on the hub (gitops/fleet/clusters/hub/promises.yaml).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace
+  - keyvault
+  - storage-account
+  - storage-account-terraform
+  - team-onboarding
+  - resource-group

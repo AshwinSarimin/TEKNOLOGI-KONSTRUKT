@@ -1,0 +1,14 @@
+# Same ClusterIssuer and DNS-01 solver as Backstage. The name resolves locally
+# through /etc/hosts.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: headlamp-tls
+  namespace: headlamp
+spec:
+  secretName: headlamp-tls
+  dnsNames:
+    - headlamp.konstrukt.teknologik8s.nl
+  issuerRef:
+    name: letsencrypt-staging
+    kind: ClusterIssuer

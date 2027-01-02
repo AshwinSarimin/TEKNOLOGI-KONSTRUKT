@@ -1,0 +1,12 @@
+# Non-secret GitHub App identifiers Backstage needs as env vars; the same values
+# as gitops/infra/kratix/base/configs/workload/platform-config.yaml, minimal to
+# what Backstage uses.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: platform-config
+  namespace: backstage
+data:
+  githubAppId: "4461973"
+  githubAppInstallationId: "150674345"
+  githubAppClientId: Iv23liHBkCHae2e7hTHx

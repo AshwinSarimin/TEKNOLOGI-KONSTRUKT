@@ -1,0 +1,30 @@
+# Crossplane: turns the XRs Kratix schedules to this cluster into Azure and Kubernetes resources.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: crossplane-stable
+spec:
+  interval: 12h
+  url: https://charts.crossplane.io/stable
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: crossplane
+spec:
+  releaseName: crossplane
+  chart:
+    spec:
+      chart: crossplane
+      version: ${CROSSPLANE_CHART_VERSION}
+      sourceRef:
+        kind: HelmRepository
+        name: crossplane-stable
+  values:
+    resourcesCrossplane:
+      limits:
+        cpu: 500m
+        memory: 512Mi
+      requests:
+        cpu: 100m
+        memory: 256Mi

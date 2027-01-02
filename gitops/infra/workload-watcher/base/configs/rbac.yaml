@@ -1,0 +1,36 @@
+# RBAC for the workload-watcher: it watches the
+# X* composite resources for Ready, replies "live" in the request's Slack thread
+# and sets the check mark.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: workload-watcher
+  namespace: kratix-workloads
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: workload-watcher
+rules:
+# Only the four XR kinds it counts, no wildcard.
+# patch sets notify.platform.teknologi.io/notified once the "live" reply is posted.
+- apiGroups: ["platform.teknologi.io"]
+  resources: ["xkeyvaults", "xnamespaces", "xstorageaccounts", "xresourcegroups"]
+  verbs: ["get", "list", "watch", "patch"]
+# A durable, queryable Event next to the Slack post (kubectl get events).
+- apiGroups: [""]
+  resources: ["events"]
+  verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: workload-watcher
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: workload-watcher
+subjects:
+- kind: ServiceAccount
+  name: workload-watcher
+  namespace: kratix-workloads

@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - core/github-app-credentials.yaml
+  - core/git-state-store.yaml
+  - core/destination.yaml
+  - core/networkpolicy.yaml
+  - workload/namespace.yaml
+  - workload/platform-config.yaml
+  - workload/acr-credentials.yaml
+  - workload/github-app-credentials.yaml
+  - workload/terraform-credentials.yaml
+  - workload/networkpolicy.yaml
+  - workload/ownership-rbac.yaml
+  - workload/request-thread-rbac.yaml
+  - workload/business-unit-groups.yaml
+  - workload/platform-people.yaml
+  - workload/request-admission-policy.yaml

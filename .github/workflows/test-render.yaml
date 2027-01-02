@@ -1,0 +1,24 @@
+name: Render and fleet checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      # The flux CLI for the substitution check (flux envsubst --strict).
+      - uses: fluxcd/flux2/action@v2.9.6
+        with:
+          version: 2.9.6
+      - name: Render every kustomization and check the fleet
+        run: scripts/check-render.sh

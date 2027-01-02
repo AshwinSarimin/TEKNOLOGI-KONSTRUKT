@@ -1,0 +1,18 @@
+# The Kratix Promises (promises/ in this repository), after Kratix and its configs.
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: promises
+  namespace: flux-system
+spec:
+  interval: 30m
+  retryInterval: 2m
+  path: ./promises
+  prune: true
+  wait: true
+  timeout: 10m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  dependsOn:
+    - name: kratix-configs

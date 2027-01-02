@@ -1,0 +1,5 @@
+# backstage on the hub cluster: the base as it is. A setting that differs per cluster goes in a patch here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../../base/configs

@@ -1,0 +1,118 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: storage-account-request
+  title: Azure Storage Account
+  description: |
+    Request an Azure Storage Account (Crossplane-provisioned) in your team's
+    resource group. Available to Platform and Product teams.
+  tags:
+    - platform
+    - kratix
+    # Gated by the platform permission policy — only Platform and Product members
+    # can execute this template (see backend/src/permissionPolicy.ts)
+    - storage-account
+  # The label hides the entity from catalog/Create lists for non-members;
+  # the tag above additionally blocks scaffolder parameter/step access.
+  labels:
+    teknologi.io/access: storage-account
+spec:
+  owner: group:platform
+  type: resource
+
+  parameters:
+    - title: Storage Account details
+      backstage:permissions:
+        tags: [storage-account]
+      description: |
+        The storage account is named `tek{appName}{environment}sa` (Azure rules: lowercase alphanumeric, max 24 chars) in a new or an existing resource group.
+        A new group is created for you (named `teknologi-eur1-{environment}-{name}-rg`).
+      required:
+        - appName
+        - environment
+        - businessUnit
+        - resourceGroupMode
+      properties:
+        appName:
+          title: Application Name
+          type: string
+          description: Your onboarded team/application name
+          pattern: '^[a-z][a-z0-9-]*$'
+          maxLength: 20
+        environment:
+          title: Environment
+          type: string
+          default: dev
+          enum: [dev, tst, acc, prd]
+        businessUnit:
+          title: Business unit
+          type: string
+          description: Business unit that owns this request. Shown in the Headlamp business-unit view.
+          enum: [platform, product]
+        location:
+          title: Azure Region
+          type: string
+          default: westeurope
+          enum: [westeurope, northeurope]
+        resourceGroupMode:
+          title: Resource group
+          type: string
+          default: new
+          enum: [new, existing]
+          enumNames:
+            - Create a new resource group
+            - Use an existing resource group
+      dependencies:
+        resourceGroupMode:
+          oneOf:
+            - properties:
+                resourceGroupMode:
+                  const: new
+                resourceGroupName:
+                  title: New resource group name
+                  type: string
+                  description: Created as `teknologi-eur1-{environment}-{name}-rg`. Lowercase, hyphenated.
+                  pattern: '^[a-z][a-z0-9]*(-[a-z0-9]+)*$'
+                  maxLength: 40
+              required: [resourceGroupName]
+            - properties:
+                resourceGroupMode:
+                  const: existing
+                existingResourceGroup:
+                  title: Existing resource group
+                  type: string
+                  description: Pick a resource group that exists for this environment and your business unit.
+                  ui:field: ResourceGroupPicker
+                  pattern: '^teknologi-eur1-(dev|tst|acc|prd)-[a-z][a-z0-9]*(-[a-z0-9]+)*-rg$'
+              required: [existingResourceGroup]
+
+  steps:
+    - id: request-storage-account
+      name: Submit storage account request
+      backstage:permissions:
+        tags: [storage-account]
+      action: kratix:apply
+      input:
+        manifest:
+          apiVersion: marketplace.kratix.io/v1alpha1
+          kind: StorageAccountRequest
+          metadata:
+            name: ${{ parameters.appName }}-${{ parameters.environment }}-sa
+            namespace: kratix-workloads
+            labels:
+              backstage.io/kubernetes-id: ${{ parameters.appName }}
+              teknologi.io/business-unit: ${{ parameters.businessUnit }}
+          spec:
+            appName: ${{ parameters.appName }}
+            environment: ${{ parameters.environment }}
+            location: ${{ parameters.location }}
+            resourceGroupName: ${{ parameters.existingResourceGroup if parameters.resourceGroupMode == 'existing' else 'teknologi-eur1-' + parameters.environment + '-' + parameters.resourceGroupName + '-rg' }}
+            createResourceGroup: ${{ parameters.resourceGroupMode == 'new' }}
+
+  output:
+    text:
+      - title: Request submitted
+        content: |
+          Storage account for `${{ parameters.appName }}-${{ parameters.environment }}` is being
+          provisioned in resource group `${{ parameters.existingResourceGroup if parameters.resourceGroupMode == 'existing' else 'teknologi-eur1-' + parameters.environment + '-' + parameters.resourceGroupName + '-rg' }}`.
+          You will receive a Slack notification when it is live.

@@ -1,0 +1,142 @@
+# Values of the Headlamp HelmRelease (headlamp.yaml), loaded as the ConfigMap
+# headlamp-values. CI writes the kratix-console image tag here.
+# Sign-in with Entra ID; every API call uses the signed-in user's token.
+
+# The chart binds its ServiceAccount to cluster-admin by default. Off: Headlamp
+# itself has no rights in the cluster.
+clusterRoleBinding:
+  create: false
+
+config:
+  inCluster: true
+  oidc:
+    secret:
+      create: false
+    # The env vars come from the ESO-managed Secret "oidc"
+    # (oidc.yaml).
+    externalSecret:
+      enabled: true
+      name: oidc
+      hasScopes: true
+    # Non-empty so the chart passes -oidc-callback-url; the value itself comes
+    # from OIDC_CALLBACK_URL in the Secret.
+    callbackURL: "https://headlamp.konstrukt.teknologik8s.nl/oidc-callback"
+  # Both plugins are copied into the plugins-dir volume by the init containers
+  # below, before Headlamp starts. Headlamp reads the folder once at start
+  # (watchPlugins is off), so a plugin added later would not show.
+  pluginsDir: /headlamp/plugins
+
+# Pull secret for the plugin image (acr-credentials.yaml).
+imagePullSecrets:
+- name: acr-credentials
+
+# Two init containers, in this order, both writing to plugins-dir:
+# 1. flux-plugin: the Flux plugin from Artifact Hub, installed with pluginctl.
+#    pluginctl removes every plugin that is not in its config from the folder,
+#    so it runs first, before the Kratix console is copied in. No --watch: it
+#    exits when done. Flux plugin and pluginctl are pinned; raise them on purpose.
+#    The plugin config is in the command, so a version bump restarts the pod.
+# 2. kratix-console-plugin: the Kratix console plugin (headlamp/plugins/kratix-console).
+#    CI builds the image and commits its tag (the commit SHA) here; never :latest.
+# The chart's pluginsManager sidecar is off: it removed the Kratix console and
+# installed Flux after Headlamp had read the folder.
+initContainers:
+- name: flux-plugin
+  image: node:22-alpine
+  imagePullPolicy: IfNotPresent
+  command: [/bin/sh, -c]
+  args:
+  - |
+    export NPM_CONFIG_CACHE=/tmp/npm-cache
+    export NPM_CONFIG_USERCONFIG=/tmp/npm-userconfig
+    mkdir -p /tmp/npm-cache /tmp/npm-userconfig
+    cat > /tmp/plugin.yml <<'EOF'
+    plugins:
+      - name: flux
+        source: https://artifacthub.io/packages/headlamp/headlamp-plugins/headlamp_flux
+        version: 0.8.0
+    EOF
+    npx --yes @headlamp-k8s/pluginctl@0.2.0 install --config /tmp/plugin.yml --folderName /headlamp/plugins
+  volumeMounts:
+  - name: plugins-dir
+    mountPath: /headlamp/plugins
+  - name: flux-plugin-tmp
+    mountPath: /tmp
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 100
+    runAsGroup: 101
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: [ALL]
+    seccompProfile:
+      type: RuntimeDefault
+  resources:
+    requests:
+      cpu: 20m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+- name: kratix-console-plugin
+  image: teknologieur1acr.azurecr.io/headlamp-plugin-kratix-console:8fdd293e503c60971423635412908b258f6670f1
+  imagePullPolicy: IfNotPresent
+  command: [sh, -c, "cp -R /plugins/kratix-console /headlamp/plugins/"]
+  volumeMounts:
+  - name: plugins-dir
+    mountPath: /headlamp/plugins
+  securityContext:
+    runAsNonRoot: true
+    privileged: false
+    runAsUser: 100
+    runAsGroup: 101
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities:
+      drop: [ALL]
+    seccompProfile:
+      type: RuntimeDefault
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      memory: 32Mi
+
+pluginsManager:
+  enabled: false
+
+# With the sidecar off the chart no longer makes these: the shared plugins
+# folder and a writable /tmp for npm.
+volumes:
+- name: plugins-dir
+  emptyDir: {}
+- name: flux-plugin-tmp
+  emptyDir: {}
+volumeMounts:
+- name: plugins-dir
+  mountPath: /headlamp/plugins
+
+# Pod Security Standards (restricted), enforced on the namespace.
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 100
+  runAsGroup: 101
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  runAsNonRoot: true
+  privileged: false
+  runAsUser: 100
+  runAsGroup: 101
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 128Mi

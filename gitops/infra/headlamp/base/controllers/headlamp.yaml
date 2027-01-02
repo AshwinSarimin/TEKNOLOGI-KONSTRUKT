@@ -1,0 +1,26 @@
+# Headlamp on the hub: sign-in with Entra ID, every API call as the signed-in user.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: headlamp
+spec:
+  interval: 12h
+  url: https://kubernetes-sigs.github.io/headlamp/
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: headlamp
+spec:
+  releaseName: headlamp
+  chart:
+    spec:
+      chart: headlamp
+      version: ${HEADLAMP_CHART_VERSION}
+      sourceRef:
+        kind: HelmRepository
+        name: headlamp
+  valuesFrom:
+    - kind: ConfigMap
+      name: headlamp-values
+      valuesKey: values.yaml

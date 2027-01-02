@@ -1,0 +1,233 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: platform-onboarding
+  title: Team Onboarding
+  description: |
+    Get your team up and running. Register your team and request its
+    Azure resources in one go.
+  tags:
+    - platform
+    - onboarding
+    # Gated by the platform permission policy: Platform and Product members
+    # only (see backend/src/permissionPolicy.ts). The label hides the template,
+    # the tag blocks scaffolder access.
+    - team-onboarding
+  labels:
+    teknologi.io/access: team-onboarding
+spec:
+  owner: group:platform
+  type: onboarding
+
+  # One form, with the fields in the order and with the wording of the Headlamp
+  # team form (headlamp/plugins/kratix-console/src/promises/team-onboarding),
+  # then a Review page. Backstage adds its own review step after these.
+  parameters:
+
+    # ── Page 1: Onboarding ───────────────────────────────────────────────────
+    - title: Onboarding
+      backstage:permissions:
+        tags: [team-onboarding]
+      description: |
+        Tell us about your team and what it needs. Submitting registers the
+        team and requests its resources, in one pull request that a platform
+        engineer reviews.
+      required:
+        - teamName
+        - displayName
+        - businessUnit
+        - productOwner
+        - environment
+        - location
+      properties:
+        teamName:
+          title: Team name
+          type: string
+          description: Unique team identifier, lowercase and hyphenated, for example commerce-payments.
+          pattern: '^[a-z0-9-]+$'
+          ui:autofocus: true
+        displayName:
+          title: Display name
+          type: string
+          description: 'Human-readable name, for example "Commerce Payments".'
+        description:
+          title: Description
+          type: string
+          description: What does your team own or build?
+          ui:widget: textarea
+          ui:options:
+            rows: 3
+        businessUnit:
+          title: Business unit
+          type: string
+          description: Which business unit does your team belong to?
+          enum:
+            - platform
+            - product
+            - research
+          enumNames:
+            - Platform
+            - Product
+            - Research
+        productOwner:
+          title: Product owner
+          type: string
+          ui:field: EntityPicker
+          ui:options:
+            catalogFilter:
+              kind: User
+        engineeringManager:
+          title: Engineering manager
+          type: string
+          description: Optional.
+          ui:field: EntityPicker
+          ui:options:
+            catalogFilter:
+              kind: User
+        teamMembers:
+          title: Team members
+          type: array
+          items:
+            type: string
+            ui:field: EntityPicker
+            ui:options:
+              catalogFilter:
+                kind: User
+        # Environment comes before the resource group, so the picker of an
+        # existing group can filter by it.
+        environment:
+          title: Environment
+          type: string
+          default: dev
+          enum:
+            - dev
+            - tst
+            - acc
+            - prd
+          enumNames:
+            - Development
+            - Test
+            - Acceptance
+            - Production
+        location:
+          title: Azure region
+          type: string
+          default: westeurope
+          enum:
+            - westeurope
+            - northeurope
+          enumNames:
+            - West Europe
+            - North Europe
+        namespaceInfo:
+          title: Kubernetes namespace
+          type: string
+          description: A namespace {team}-{environment} on the workload cluster is always created.
+          readOnly: true
+          default: Included
+        resourceGroupMode:
+          title: Azure resource group
+          type: string
+          description: A Key Vault and a Storage Account share one resource group. Needed if you choose either.
+          default: none
+          enum: [none, new, existing]
+          enumNames:
+            - None
+            - Create a new resource group
+            - Use an existing resource group
+        requestKeyVault:
+          title: Azure Key Vault
+          type: boolean
+          description: For credentials, API keys and certificates.
+          default: false
+        requestStorage:
+          title: Azure Storage Account
+          type: boolean
+          description: Blob and file storage.
+          default: false
+      dependencies:
+        resourceGroupMode:
+          oneOf:
+            - properties:
+                resourceGroupMode:
+                  const: none
+            - properties:
+                resourceGroupMode:
+                  const: new
+            - properties:
+                resourceGroupMode:
+                  const: existing
+                existingResourceGroup:
+                  title: Existing resource group
+                  type: string
+                  description: Pick a resource group that exists for this environment and your business unit.
+                  ui:field: ResourceGroupPicker
+                  pattern: '^teknologi-eur1-(dev|tst|acc|prd)-[a-z][a-z0-9]*(-[a-z0-9]+)*-rg$'
+              required: [existingResourceGroup]
+
+    # ── Page 2: Review ───────────────────────────────────────────────────────
+    - title: Review
+      backstage:permissions:
+        tags: [team-onboarding]
+      description: |
+        Check your answers, then click **Create**. This submits the request to
+        the platform.
+
+        **Team:** ${{ parameters.displayName }} (`${{ parameters.teamName }}`),
+        business unit `${{ parameters.businessUnit }}`
+
+        **Where:** `${{ parameters.environment }}` in `${{ parameters.location }}`
+
+        **Resource group:** `${{ parameters.resourceGroupMode }}`
+
+        **Key Vault:** ${{ parameters.requestKeyVault }} — **Storage Account:** ${{ parameters.requestStorage }}
+
+        ### What happens next
+
+        1. Kratix opens **one pull request** in `TEKNOLOGI-KONSTRUKT`. It adds
+           `platform-model/organization/teams/${{ parameters.businessUnit }}/${{ parameters.teamName }}.yaml`
+           and requests the resources above.
+        2. A platform engineer reviews and merges the pull request. Nothing is
+           created before that.
+        3. After the merge, the namespace and the Azure resources are created
+           automatically. You can follow the status on your team page in Backstage.
+      properties: {}
+
+  steps:
+    # Submits the TeamOnboardingRequest to the hub cluster. The team-onboarding Kratix
+    # Promise itself opens the single PR that registers the team in the SSoT AND gates
+    # resource provisioning on that PR being merged — see promises/team-onboarding/
+    # workflows/resource/configure/{configure,watcher}.go.
+    - id: request-onboarding
+      backstage:permissions:
+        tags: [team-onboarding]
+      name: Submit onboarding request
+      action: kratix:apply
+      input:
+        manifest:
+          apiVersion: marketplace.kratix.io/v1alpha1
+          kind: TeamOnboardingRequest
+          metadata:
+            name: ${{ parameters.teamName }}-${{ parameters.environment }}-onboarding
+            namespace: kratix-workloads
+            labels:
+              # Lets the Backstage Kubernetes plugin find this request from the
+              # team's entity page (matched against backstage.io/kubernetes-id)
+              backstage.io/kubernetes-id: ${{ parameters.teamName }}
+              teknologi.io/business-unit: ${{ parameters.businessUnit }}
+          spec:
+            appName: ${{ parameters.teamName }}
+            displayName: ${{ parameters.displayName }}
+            businessUnit: ${{ parameters.businessUnit }}
+            description: ${{ parameters.description }}
+            productOwner: ${{ parameters.productOwner }}
+            engineeringManager: ${{ parameters.engineeringManager }}
+            teamMembers: ${{ parameters.teamMembers }}
+            environment: ${{ parameters.environment }}
+            location: ${{ parameters.location }}
+            resources:
+              namespace: true
+              resourceGroup: ${{ parameters.resourceGroupMode == 'new' }}
+              existingResourceGroup: ${{ parameters.existingResourceGroup if parameters.resourceGroupMode == 'existing' else '' }}
+              keyvault: ${{ parameters.requestKeyVault == true }}
+              storageAccount: ${{ parameters.requestStorage == true }}

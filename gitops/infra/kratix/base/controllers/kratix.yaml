@@ -1,0 +1,32 @@
+# Kratix: the Promise engine on the hub. It writes what the workload cluster must run to the
+# state repository (the GitStateStore and Destination in the configs stage).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kratix-platform-system
+---
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: HelmRepository
+metadata:
+  name: syntasso
+spec:
+  interval: 12h
+  url: https://syntasso.github.io/helm-charts
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: kratix
+spec:
+  releaseName: kratix
+  chart:
+    spec:
+      chart: kratix
+      version: ${KRATIX_CHART_VERSION}
+      sourceRef:
+        kind: HelmRepository
+        name: syntasso
+  values:
+    # The state store and destination are in the configs stage, not in the chart.
+    stateStores: []
+    additionalResources: []

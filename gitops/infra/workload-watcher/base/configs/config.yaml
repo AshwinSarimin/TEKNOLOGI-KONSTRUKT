@@ -1,0 +1,8 @@
+# Slack channel id of platform-requests (same value as the hub-watcher's). Not a secret.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: workload-watcher-config
+  namespace: kratix-workloads
+data:
+  SLACK_CHANNEL_REQUESTS: "C0D0H3YF45P"

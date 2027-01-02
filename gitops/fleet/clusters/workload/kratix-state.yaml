@@ -1,0 +1,48 @@
+# What Kratix on the hub schedules to this cluster: the state repository, path workload/.
+# dependencies (a Promise's definitions: XRDs, Compositions) first, then resources (the XRs of
+# the requests), which need those definitions and the Crossplane provider configs.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: kratix-state
+  namespace: flux-system
+spec:
+  interval: 1m
+  url: https://github.com/AshwinSarimin/TEKNOLOGI-KONSTRUKT-STATE.git
+  ref:
+    branch: main
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kratix-dependencies
+  namespace: flux-system
+spec:
+  interval: 5m
+  retryInterval: 1m
+  path: ./workload/dependencies
+  prune: true
+  wait: true
+  timeout: 10m
+  sourceRef:
+    kind: GitRepository
+    name: kratix-state
+  dependsOn:
+    - name: crossplane-providerconfigs
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: kratix-resources
+  namespace: flux-system
+spec:
+  interval: 5m
+  retryInterval: 1m
+  path: ./workload/resources
+  prune: true
+  timeout: 10m
+  sourceRef:
+    kind: GitRepository
+    name: kratix-state
+  dependsOn:
+    - name: kratix-dependencies

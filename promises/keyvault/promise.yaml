@@ -1,0 +1,224 @@
+apiVersion: platform.kratix.io/v1alpha1
+kind: Promise
+metadata:
+  name: keyvault
+spec:
+  # KeyVaultRequest CRD — what teams submit to request an Azure Key Vault
+  api:
+    apiVersion: apiextensions.k8s.io/v1
+    kind: CustomResourceDefinition
+    metadata:
+      name: keyvaultrequests.marketplace.kratix.io
+    spec:
+      group: marketplace.kratix.io
+      scope: Namespaced
+      names:
+        kind: KeyVaultRequest
+        plural: keyvaultrequests
+        singular: keyvaultrequest
+      versions:
+      - name: v1alpha1
+        served: true
+        storage: true
+        schema:
+          openAPIV3Schema:
+            type: object
+            properties:
+              spec:
+                type: object
+                required:
+                - appName
+                - environment
+                - resourceGroupName
+                properties:
+                  appName:
+                    type: string
+                    description: "Application name — used in the Key Vault name (kv-{appName}-{env})"
+                  environment:
+                    type: string
+                    description: "Deployment environment"
+                    default: dev
+                    enum: [dev, tst, acc, prd]
+                  location:
+                    type: string
+                    description: "Azure region (default: westeurope)"
+                    default: westeurope
+                  resourceGroupName:
+                    type: string
+                    description: "Azure resource group to provision the Key Vault into"
+                  createResourceGroup:
+                    type: boolean
+                    default: false
+                    description: "true: also create the resource group (a ResourceGroupRequest), named teknologi-eur1-{environment}-{name}-rg in resourceGroupName. false: it must exist already."
+
+  # Destination label matches the Kratix Destination object
+  destinationSelectors:
+  - matchLabels:
+      kratix.destination: "true"
+
+  # Deploy XRD and Composition to destination before scheduling requests.
+  dependencies:
+  - apiVersion: apiextensions.crossplane.io/v1
+    kind: CompositeResourceDefinition
+    metadata:
+      name: xkeyvaults.platform.teknologi.io
+    spec:
+      group: platform.teknologi.io
+      names:
+        kind: XKeyVault
+        plural: xkeyvaults
+      versions:
+      - name: v1alpha1
+        served: true
+        referenceable: true
+        schema:
+          openAPIV3Schema:
+            type: object
+            properties:
+              spec:
+                type: object
+                required: [appName, environment, resourceGroupName]
+                properties:
+                  appName:
+                    type: string
+                  tenantId:
+                    type: string
+                    description: "Azure tenant ID"
+                  environment:
+                    type: string
+                    default: dev
+                    enum: [dev, tst, acc, prd]
+                  location:
+                    type: string
+                    default: westeurope
+                  resourceGroupName:
+                    type: string
+                  vaultName:
+                    type: string
+                    description: "Azure-safe compact Key Vault name (<=24 alphanumeric chars), computed by the pipeline from appName+environment"
+              status:
+                type: object
+                properties:
+                  vaultName:
+                    type: string
+                  vaultUri:
+                    type: string
+  - apiVersion: apiextensions.crossplane.io/v1
+    kind: Composition
+    metadata:
+      name: xkeyvault-azure
+      labels:
+        provider: azure
+    spec:
+      compositeTypeRef:
+        apiVersion: platform.teknologi.io/v1alpha1
+        kind: XKeyVault
+      mode: Pipeline
+      pipeline:
+      - step: patch-and-transform
+        functionRef:
+          name: function-patch-and-transform
+        input:
+          apiVersion: pt.fn.crossplane.io/v1beta1
+          kind: Resources
+          resources:
+          - name: keyvault
+            base:
+              apiVersion: keyvault.azure.upbound.io/v1beta2
+              kind: Vault
+              spec:
+                forProvider:
+                  skuName: standard
+                  purgeProtectionEnabled: false
+                  softDeleteRetentionDays: 7
+                providerConfigRef:
+                  name: azure-provider
+            patches:
+            - type: FromCompositeFieldPath
+              fromFieldPath: spec.tenantId
+              toFieldPath: spec.forProvider.tenantId
+            - type: FromCompositeFieldPath
+              fromFieldPath: spec.location
+              toFieldPath: spec.forProvider.location
+              policy:
+                fromFieldPath: Optional
+            - type: FromCompositeFieldPath
+              fromFieldPath: spec.resourceGroupName
+              toFieldPath: spec.forProvider.resourceGroupName
+              policy:
+                fromFieldPath: Optional
+            - type: CombineFromComposite
+              combine:
+                variables:
+                - fromFieldPath: spec.appName
+                - fromFieldPath: spec.environment
+                strategy: string
+                string:
+                  fmt: "kv-%s-%s"
+              toFieldPath: metadata.name
+            # Azure Key Vault names must be <=24 alphanumeric chars — the raw
+            # "kv-{appName}-{env}" combine above can exceed that for normal-length
+            # team names (see Experiments.md, 2026-09-22). The actual Azure name
+            # comes from spec.vaultName, computed and length-truncated by the
+            # pipeline, not from re-combining appName/environment here.
+            - type: FromCompositeFieldPath
+              fromFieldPath: spec.vaultName
+              toFieldPath: metadata.annotations[crossplane.io/external-name]
+            - type: ToCompositeFieldPath
+              fromFieldPath: metadata.name
+              toFieldPath: status.vaultName
+            - type: ToCompositeFieldPath
+              fromFieldPath: status.atProvider.vaultUri
+              toFieldPath: status.vaultUri
+              policy:
+                fromFieldPath: Optional
+
+  # Pipeline
+  workflows:
+    resource:
+      configure:
+      - apiVersion: platform.kratix.io/v1alpha1
+        kind: Pipeline
+        metadata:
+          name: configure-keyvault
+        spec:
+          imagePullSecrets:
+          - name: acr-credentials
+          containers:
+          - name: configure-keyvault
+            image: teknologieur1acr.azurecr.io/kratix-keyvault:352ceb6d355069d92a1afd248755b203465ec820
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: [ALL]
+              runAsNonRoot: true
+              runAsUser: 65532
+              runAsGroup: 65532
+              seccompProfile:
+                type: RuntimeDefault
+            env:
+            - name: AZURE_TENANT_ID
+              valueFrom:
+                configMapKeyRef:
+                  name: platform-config
+                  key: azureTenantId
+          - name: ownership-gate
+            image: teknologieur1acr.azurecr.io/kratix-ownership:352ceb6d355069d92a1afd248755b203465ec820
+            imagePullPolicy: Always
+          # Stamp: copies the Slack thread id (set on the request by the hub-watcher)
+          # onto the XR in the output, so the workload cluster replies "live" in the
+          # same thread. Never fails the request: no thread id means no stamp.
+          - name: notify
+            image: teknologieur1acr.azurecr.io/kratix-notify:352ceb6d355069d92a1afd248755b203465ec820
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop: [ALL]
+              runAsNonRoot: true
+              runAsUser: 65532
+              runAsGroup: 65532
+              seccompProfile:
+                type: RuntimeDefault
+            env:
+            - name: NOTIFY_STAGE
+              value: "stamp"
